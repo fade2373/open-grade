@@ -121,7 +121,7 @@ def card():
     return [img for img, _ in imaging.pages_of("t.pdf", (DATA / "template.pdf").read_bytes())]
 
 
-@pytest.mark.parametrize("angle,scale", [(3, 1), (-4, 0.8), (180, 1), (90, 1)])
+@pytest.mark.parametrize("angle,scale", [(3, 1), (-4, 0.8), (180, 1), (90, 1), (270, 1)])
 def test_align_recovers_pose(card, tmp_path, angle, scale):
     path = tmp_path / "t.jpg"
     imaging.save_jpg(card[0], path)

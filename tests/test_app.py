@@ -1,6 +1,7 @@
 """从接口走完整流程，包括冲突、续跑、导入导出和安全边界。"""
 import io
 import json
+import os
 import time
 import zipfile
 
@@ -162,7 +163,8 @@ def test_key_never_returned_nor_sent_elsewhere(client, fake):
     from opengrade import providers
     assert providers.load_settings()["profiles"][0]["api_key"] == "sk-secret"  # 留空等于不改
     assert providers.clean_profile(p | {"base_url": "https://evil.example/v1"}, providers.load_settings()["profiles"][0])["api_key"] == ""
-    assert (providers.home() / "settings.json").stat().st_mode & 0o077 == 0
+    if os.name == "posix":  # Windows 靠用户目录自身的权限
+        assert (providers.home() / "settings.json").stat().st_mode & 0o077 == 0
     assert client.post("/api/settings/models", json={"profile": p}).json() == {"models": ["vision-a", "vision-b"]}
 
 

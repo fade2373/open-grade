@@ -88,7 +88,30 @@ def _features(gray):
     scale = FEATURE_SIDE / min(gray.shape)  # 按短边缩放，横着扫的页面精度才一样
     small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     kp, des = cv2.ORB_create(4000, fastThreshold=12).detectAndCompute(small, None)
-    return np.float32([k.pt for k in kp]) / scale if kp else np.empty((0, 2), np.float32), des
+    if not kp:
+        return np.empty((0, 2), np.float32), des
+    ratio = np.float32([gray.shape[1] / small.shape[1], gray.shape[0] / small.shape[0]])
+    return (np.float32([k.pt for k in kp]) + 0.5) * ratio - 0.5, des  # 像素中心在 0.5，不修正的话横扫页会偏一个像素
+
+
+def _match(src, dst, limit):
+    """两组特征求变换。返回 (3×3 矩阵或 None, 内点数, 内点在模板上的分布范围)。能用仿射就不用透视，更稳。"""
+    (spts, sdes), (tpts, tdes) = src, dst
+    if tdes is None or sdes is None or len(tpts) < 30 or len(spts) < 30:
+        return None, 0, None
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(sdes, tdes, k=2)
+    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < 0.78 * p[1].distance]
+    if len(good) < 20:
+        return None, len(good), None
+    a, b = np.float32([spts[m.queryIdx] for m in good]), np.float32([tpts[m.trainIdx] for m in good])
+    affine, a_mask = cv2.estimateAffine2D(a, b, method=cv2.RANSAC, ransacReprojThreshold=limit, maxIters=5000)
+    homo, h_mask = cv2.findHomography(a, b, cv2.RANSAC, limit, maxIters=5000)
+    a_in, h_in = (int(m.sum()) if x is not None else 0 for x, m in ((affine, a_mask), (homo, h_mask)))
+    use_affine = affine is not None and a_in >= 0.85 * h_in
+    matrix, inliers, mask = (np.vstack([affine, [0, 0, 1]]), a_in, a_mask) if use_affine else (homo, h_in, h_mask)
+    if matrix is None or inliers < 20:
+        return None, inliers, None
+    return matrix, inliers, np.ptp(b[mask.ravel() == 1], axis=0)
 
 
 def align(template_path, img):
@@ -99,40 +122,31 @@ def align(template_path, img):
     template_path = Path(template_path)
     tpts, tdes, (th, tw) = _template_features(str(template_path), template_path.stat().st_mtime_ns)
     rgb = np.asarray(img)
-    spts, sdes = _features(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
 
-    def fallback(note, inliers=0):
+    def warp(m, area=1):
+        return cv2.warpPerspective(rgb, m, (tw, th), flags=cv2.INTER_AREA if area > 1 else cv2.INTER_CUBIC,
+                                   borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
+
+    def fallback(note):
         return ImageOps.pad(img, (tw, th), color="white"), {"ok": False, "inliers": inliers, "note": note}
 
-    if tdes is None or sdes is None or len(tpts) < 30 or len(spts) < 30:
-        return fallback("页面上可用来定位的印刷内容太少")
-    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(sdes, tdes, k=2)
-    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < 0.78 * p[1].distance]
-    if len(good) < 20:
-        return fallback("和模板几乎对不上，可能放错了页或不是同一份答题卡", len(good))
-    src = np.float32([spts[m.queryIdx] for m in good])
-    dst = np.float32([tpts[m.trainIdx] for m in good])
-    limit = tw / 350
-    affine, a_mask = cv2.estimateAffine2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=limit, maxIters=5000)
-    homo, h_mask = cv2.findHomography(src, dst, cv2.RANSAC, limit, maxIters=5000)
-    a_in = int(a_mask.sum()) if affine is not None else 0
-    h_in = int(h_mask.sum()) if homo is not None else 0
-    use_affine = a_in >= 0.85 * h_in
-    matrix, inliers = (np.vstack([affine, [0, 0, 1]]), a_in) if use_affine and affine is not None else (homo, h_in)
-    if matrix is None or inliers < 20:
-        return fallback("定位点不足", inliers)
+    matrix, inliers, _ = _match(_features(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)), (tpts, tdes), tw / 350)
+    if matrix is None:
+        return fallback("和模板对不上，可能放错了页、不是同一份答题卡，或页面上印刷内容太少")
     # 模板四角映回扫描页，检查形状是否合理
     corners = cv2.perspectiveTransform(np.float32([[[0, 0], [tw, 0], [tw, th], [0, th]]]), np.linalg.inv(matrix))[0]
     sides = [np.linalg.norm(corners[i] - corners[(i + 1) % 4]) for i in range(4)]
     area = abs(cv2.contourArea(corners)) / (rgb.shape[0] * rgb.shape[1])
     if (not cv2.isContourConvex(corners) or not 0.25 < area < 4 or min(sides[0], sides[2]) < 0.75 * max(sides[0], sides[2])
             or min(sides[1], sides[3]) < 0.75 * max(sides[1], sides[3])):
-        return fallback("算出的位置明显变形", inliers)
-    warped = cv2.warpPerspective(rgb, matrix, (tw, th), flags=cv2.INTER_AREA if area > 1 else cv2.INTER_CUBIC,
-                                 borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
-    spread = np.ptp(dst[(a_mask if use_affine else h_mask).ravel() == 1], axis=0) / [tw, th]
-    ok = inliers >= 35 and spread.min() > 0.35
-    return Image.fromarray(warped), {"ok": bool(ok), "inliers": inliers, "note": "" if ok else "定位点偏少或集中在一角"}
+        return fallback("算出的位置明显变形")
+    # 摆正后再匹配一次，消掉大角度旋转留下的一两个像素误差；从原图一次变换，不损失清晰度
+    fine, again, spread = _match(_features(cv2.cvtColor(warp(matrix), cv2.COLOR_RGB2GRAY)), (tpts, tdes), tw / 800)
+    if fine is None or np.abs(cv2.perspectiveTransform(np.float32([[[0, 0], [tw, th]]]), fine)[0] - [[0, 0], [tw, th]]).max() > tw / 60:
+        return fallback("定位点不足，位置不可靠")
+    inliers = again
+    ok = inliers >= 35 and (spread / [tw, th]).min() > 0.35
+    return Image.fromarray(warp(fine @ matrix, area)), {"ok": bool(ok), "inliers": inliers, "note": "" if ok else "定位点偏少或集中在一角"}
 
 
 # ---------- 切题 ----------
