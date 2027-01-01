@@ -153,3 +153,14 @@ def test_mask_covers_name_everywhere(tmp_path):
 def test_formula_injection_neutralized():
     assert report._safe("=1+1") == "'=1+1"
     assert report._safe("v=s/t") == "v=s/t"
+
+
+def test_unreachable_model_says_so_in_plain_words():
+    import socket
+
+    from opengrade import providers
+    with socket.socket() as k:
+        k.bind(("127.0.0.1", 0))
+        port = k.getsockname()[1]
+    with pytest.raises(providers.ProviderError, match="连不上「本机模型」"):
+        providers.chat({"id": "x", "name": "本机模型", "kind": "openai", "base_url": f"http://127.0.0.1:{port}/v1", "model": "m", "api_key": ""}, "", "", [], retries=0)

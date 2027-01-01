@@ -212,7 +212,7 @@ def chat(p, system, text, images, client=None, stop=None, retries=4):
             try:
                 r = client.post(url, headers=adapter.headers(p), json=body)
             except httpx.HTTPError as exc:
-                error = ProviderError(f"网络故障：{type(exc).__name__}")
+                error = ProviderError(f"「{p['name']}」等了太久没回应" if isinstance(exc, httpx.TimeoutException) else f"连不上「{p['name']}」，检查网络和接口地址")
             else:
                 if r.status_code == 200:
                     return _answer(adapter, r)
