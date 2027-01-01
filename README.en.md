@@ -29,6 +29,7 @@ uvx --from git+https://github.com/fade2373/opengrade opengrade --demo
 4. **AI marking**: two independent readings, optional arbitration, resumable. Multiple-choice answers are only transcribed by the model and scored by code.
 5. **Review**: keyboard-first. Identical answers can be grouped and scored together.
 6. **Results**: Excel, item analysis, and annotated papers. Each mistake is circled where that student actually wrote it: the model points to the answer, and OpenGrade tightens the circle onto the handwriting by subtracting the blank sheet. The red marks can also be printed back onto the original papers.
+7. **Teach**: export a single offline HTML deck for going over the test in class. One slide per weak question: the class's real wrong answers first, then the key. Anonymous by default. A model can suggest how to explain each mistake from aggregate data only.
 
 **Models:** any OpenAI-compatible endpoint, Anthropic, or a local model through Ollama. Without an API key, you can export a task package for an agent such as Claude Code or Codex and [import its results](docs/外部Agent阅卷.md).
 

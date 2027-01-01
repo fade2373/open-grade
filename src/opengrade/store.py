@@ -34,6 +34,7 @@ DEFAULTS = {
     "info": {"title": "", "subject": "", "reads": 2, "created": ""},
     "rubric": {"instruction": "", "questions": []},
     "template": {"pages": [], "regions": {}, "masks": [], "total": None, "number": None},
+    "lesson": {"overall": "", "points": {}},
 }
 
 

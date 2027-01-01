@@ -6,12 +6,12 @@ export async function render(el) {
   if (!x.papers.length || !x.rubric.questions.length) { el.innerHTML = `<div class="ask"><h1>还没有成绩</h1><a class="btn primary huge" href="#/e/${S.id}/rubric">从头开始</a></div>`; return; }
   const [results, exporters] = await Promise.all([api(url('/results')), api('/exporters')]);
   D = results;
-  const more = exporters.filter(m => !['scores.xlsx', 'scores.csv', 'marked.pdf', 'overlay.pdf'].includes(m.name)); // 共创者新加的导出自动出现
+  const more = exporters.filter(m => !['scores.xlsx', 'scores.csv', 'marked.pdf', 'overlay.pdf', 'lesson.html'].includes(m.name)); // 共创者新加的导出自动出现
   const s = D.summary, final = x.snapshots.find(a => a.current), old = !final && x.snapshots[0];
   const rows = [...D.rows].sort((a, b) => sort === 'score' ? b.high - a.high || b.low - a.low : a.paper.localeCompare(b.paper));
   const todo = x.problems[0], where = todo?.includes('定分') ? ['review', '去定完'] : ['papers', '去处理'];
   el.innerHTML = `<div class="wrap results"><div class="verdict"><div>${todo ? `<h1>${esc(todo)}</h1>` : final ? `<h1>${icon('check')}已定稿</h1><small>第 ${final.version} 版　${final.created.slice(0, 16).replace('T', ' ')}</small>` : `<h1>${old ? `第 ${old.version} 版之后改过分` : '全部定完了'}</h1>`}</div>
-    <div class="downs"><button data-act="get" data-f="scores.xlsx">${icon('down')}成绩表</button><button data-act="get" data-f="scores.csv">${icon('table')}CSV</button><button data-act="print">${icon('print')}批注卷</button>${more.map(m => `<button data-act="get" data-f="${esc(m.name)}">${icon('down')}${esc(m.title)}</button>`).join('')}${todo ? `<a class="btn primary huge" href="#/e/${S.id}/${where[0]}">${where[1]}</a>` : final ? '' : `<button class="primary huge" data-act="final">${old ? '重新定稿' : '定稿'}</button>`}</div></div>
+    <div class="downs"><button data-act="get" data-f="scores.xlsx">${icon('down')}成绩表</button><button data-act="get" data-f="scores.csv">${icon('table')}CSV</button><button data-act="print">${icon('print')}批注卷</button><button data-act="lesson">${icon('screen')}课堂讲评</button>${more.map(m => `<button data-act="get" data-f="${esc(m.name)}">${icon('down')}${esc(m.title)}</button>`).join('')}${todo ? `<a class="btn primary huge" href="#/e/${S.id}/${where[0]}">${where[1]}</a>` : final ? '' : `<button class="primary huge" data-act="final">${old ? '重新定稿' : '定稿'}</button>`}</div></div>
     ${s.complete ? `<div class="nums">${[['平均', fmt(s.mean)], ['中位数', fmt(s.median)], ['最高', fmt(s.max)], ['最低', fmt(s.min)], ['及格', `${s.pass}<i>/${s.complete}</i>`], ['优秀', `${s.excellent}<i>/${s.complete}</i>`]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>` : ''}
     <div class="two">${s.complete ? `<section><h2>分数分布</h2>${histogram()}</section>` : ''}<section><h2>哪里丢分多</h2><div class="rates">${[...D.points].filter(p => p.rate !== null).sort((a, b) => a.rate - b.rate).map(p => `<div class="rate" tabindex="0"><span>${esc(rateName(p))}</span><div class="track"><i style="width:${p.rate * 100}%"></i></div><b>${Math.round(p.rate * 100)}%</b>
         <div class="tip">满分 ${fmt(p.max)}${p.answer ? `　答案 ${esc(p.answer.slice(0, 30))}` : ''}<br>${p.full} 人满分，${p.zero} 人零分${p.pending ? `，${p.pending} 人未定` : ''}${p.wrong.length ? `<br>常写错成：${p.wrong.slice(0, 3).map(([t, n]) => `${esc(t.slice(0, 18))} ×${n}`).join('、')}` : ''}</div></div>`).join('')}</div></section></div>
@@ -34,6 +34,16 @@ async function grab(path) { // 有未定分时先问一句
   }
 }
 export const actions = {
+  async lesson() { // 左边就是投屏会看到的样子
+    const s = await api('/settings'), ai = s.profiles.filter(p => p.model), draft = S.x.problems.some(p => p.includes('定分'));
+    const q = () => new URLSearchParams({ names: f.who.value === 'me', ink: f.ink.checked, ...(draft ? { draft: true } : {}) });
+    const d = dialog(`<div class="printbox lessonbox"><iframe id="lv" title="讲评页预览" sandbox="allow-scripts"></iframe><form><div class="picks stackv"><label><input type="radio" name="who" value="class" checked>${icon('screen')}<b>给全班看</b><span>不出现姓名和名次</span></label><label><input type="radio" name="who" value="me">${icon('people')}<b>老师自己看</b><span>谁错了哪题、成绩单</span></label></div>
+      <label class="check"><input type="checkbox" name="ink" checked>放上学生写的字</label>${ai.length ? `<button type="button" id="lw">${icon('spark')}让 AI 写讲法</button>` : ''}<footer><button type="button" data-close>取消</button><button class="primary huge">导出</button></footer></form></div>`, 'wide');
+    const f = $('form', d), show = () => $('#lv').src = `/api/exams/${S.id}/export/lesson.html?${q()}&inline=true&t=${Date.now()}`;
+    f.onchange = show; show();
+    if (ai.length) $('#lw').onclick = e => busy(e.currentTarget, async () => { const p = ai.find(x => x.id === s.readers.A) || ai[0]; if (!$('#lw').dataset.ok) { $('#lw').dataset.ok = 1; $('#lw').lastChild.textContent = `只发汇总，不发姓名。发往 ${p.base_url.split('/')[2]}`; return; } $('#lw').lastChild.textContent = '正在写…'; await api(url('/lesson?profile_id=' + p.id), { method: 'POST' }); show(); $('#lw').lastChild.textContent = '写好了，再写一遍'; });
+    f.onsubmit = e => { e.preventDefault(); busy(e.submitter, () => download(url(`/export/lesson.html?${q()}`))); };
+  },
   get: el => busy(el, () => grab(url('/export/' + el.dataset.f))),
   sort(el) { sort = el.dataset.id; return render($('#view')); },
   final: el => busy(el, async () => {

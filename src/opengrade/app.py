@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import __version__, annotate, api, demo, exchange, exporters, grading, identify, imaging, merge, plugins, providers, report
+from . import __version__, annotate, api, demo, exchange, exporters, grading, identify, imaging, lesson, merge, plugins, providers, report
 from . import rubric as rb
 from .store import Conflict, Exam, NotFound, parse_roster
 
@@ -126,7 +126,7 @@ def create_app(token=None, port=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         if not request.url.path.startswith(("/docs", "/openapi")):
-            response.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
+            response.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
                                                            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         if "cache-control" not in response.headers:
             response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api") else "no-cache"
@@ -617,9 +617,9 @@ def create_app(token=None, port=None):
         return [{k: x[k] for k in ("name", "title", "final", "owner")} for x in plugins.registry.all("exporter")]
 
     @app.get("/api/exams/{eid}/export/{kind}")
-    def export(eid: str, kind: str, papers: str = "", draft: bool = False, ticks: bool = False,
-               dx: float = 0, dy: float = 0, dx2: float = 0, dy2: float = 0):
-        """导出。批注类遇到未定分的试卷会拒绝，除非 draft=true。dx/dy 为正面偏移毫米，dx2/dy2 为反面。"""
+    def export(request: Request, eid: str, kind: str, papers: str = "", draft: bool = False, ticks: bool = False,
+               dx: float = 0, dy: float = 0, dx2: float = 0, dy2: float = 0, inline: bool = False):
+        """导出。inline=true 时在浏览器里预览 HTML。批注类遇到未定分的试卷会拒绝，除非 draft=true。dx/dy 为正面偏移毫米，dx2/dy2 为反面。"""
         e, x = Exam(eid), plugins.registry.get("exporter", kind)
         if not x:
             raise NotFound("没有这种导出")
@@ -633,13 +633,32 @@ def create_app(token=None, port=None):
         digest = merge.score_digest(st)
         label = next((f"定稿v{s['version']}" for s in e.snapshots() if s["digest"] == digest), "草稿")
         try:
-            content = x["run"](api.Ctx(e, st, label=label, papers=ids, ticks=ticks, offsets=[[dx, dy], [dx2, dy2]]))
+            content = x["run"](api.Ctx(e, st, label=label, papers=ids, ticks=ticks, offsets=[[dx, dy], [dx2, dy2]], query=dict(request.query_params)))
         except ValueError:
             raise
         except Exception as exc:
             raise ValueError(f"「{x['title']}」导出失败：{type(exc).__name__}：{exc}") from exc
         content = content.encode("utf-8-sig") if isinstance(content, str) else content
+        if inline and x["mime"].startswith("text/html"):  # 隔离预览：页面脚本碰不到 OpenGrade 的接口
+            return Response(content, media_type=x["mime"], headers={"Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
+                                                                    "script-src 'unsafe-inline'; frame-ancestors 'self'; sandbox allow-scripts"})
         return download(content, f"{safe_name(st['info']['title'])}_{label}_{x['title']}.{kind.rsplit('.', 1)[-1]}", x["mime"])
+
+    @app.post("/api/exams/{eid}/lesson")
+    def write_lesson(eid: str, profile_id: str):
+        """请 AI 写讲评语。只发汇总数据，不含姓名；写好存在考试里，导出讲评页时自动带上。"""
+        return lesson.write(api.Ctx(Exam(eid)), providers.profile(profile_id))
+
+    @app.get("/api/exams/{eid}/lesson")
+    def lesson_material(eid: str):
+        """写讲评要看的材料和要求，给外部 Agent 用。不含姓名。"""
+        ctx = api.Ctx(Exam(eid))
+        return {"guide": lesson.SYSTEM, "material": lesson.material(ctx), "notes": ctx.exam.get("lesson")}
+
+    @app.put("/api/exams/{eid}/lesson")
+    def put_lesson(eid: str, body: dict):
+        """放回写好的讲评语，格式和 guide 里要求的一样。"""
+        return {"points": lesson.save(api.Ctx(Exam(eid)), body)}
 
     app.mount("/", StaticFiles(directory=STATIC, html=True))
     return app

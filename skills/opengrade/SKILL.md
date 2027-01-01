@@ -108,7 +108,17 @@ curl -s "$BASE/exams/$ID/reads?dry_run=false" -d @a/result.json                 
 ```bash
 curl -s $BASE/exams/$ID/export/scores.xlsx -o 成绩表.xlsx
 curl -s $BASE/exams/$ID/export/marked.pdf -o 批注卷.pdf
+curl -s $BASE/exams/$ID/export/lesson.html -o 课堂讲评.html          # 投屏用，不含姓名
 ```
+
+想让讲评带上“错在哪、怎么讲”，由你来写，写好再导出：
+
+```bash
+curl -s $BASE/exams/$ID/lesson                                       # guide 是要求，material 是匿名汇总
+curl -s -X PUT $BASE/exams/$ID/lesson -H 'Content-Type: application/json' -d '{"overall":"…","points":[{"id":"7.1","why":"…","teach":"…"}]}'
+```
+
+`lesson.html?names=true` 含姓名，只给老师自己看。
 
 返回 409 说明还有没定的，告诉老师，不要加 `draft=true` 绕过去。
 
