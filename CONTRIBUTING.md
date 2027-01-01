@@ -18,8 +18,15 @@ uv run ruff check
 
 - 用 AI 编程助手的，让它先读 [AGENTS.md](AGENTS.md)。
 - 前端是原生 JavaScript，在 `src/opengrade/static`，改完刷新即可。
+- 界面文字直接写中文，用 tr`还有 ${n} 处` 包起来，再到 `static/lang/en.json` 补上英文。漏了测试会提醒。
 - 修 bug 时请补一个能复现它的测试。测试用本机假模型，不联网，不花钱。
 - 改动较大时，先开 Issue 说说想法。
+
+## 加一种语言
+
+复制 `src/opengrade/static/lang/en.json`，键是中文原文不用动，只翻译值，`{0}` 这样的占位要保留。再到 `i18n.js` 的 `LANGS` 里加一行。表头、导出、讲评页会一起换过去。
+
+*English speakers: issues and pull requests in English are welcome. See [README.en.md](README.en.md#help-build-it).*
 
 ## 先看能不能写成插件
 

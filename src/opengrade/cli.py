@@ -41,7 +41,6 @@ def main(argv=None):
 
     import uvicorn
 
-    from . import demo
     from .app import create_app
     from .store import home
 
@@ -54,11 +53,11 @@ def main(argv=None):
     url = f"http://127.0.0.1:{port}/" + (f"?token={token}" if token else "")
     page = url
     if args.demo:
-        page = f"{url}#/e/{demo.create().id}/review"
-    print(f"\n  OpenGrade 已启动：{url}\n  数据目录：{home()}")
+        page = f"{url}#/demo"      # 由网页来建，好按浏览器的语言选演示卷
+    print(f"\n  OpenGrade 已启动 Running at：{url}\n  数据目录 Data folder：{home()}")
     if token:
-        print("  局域网设备请把 127.0.0.1 换成这台电脑的 IP，并保留 token。口令等于全部权限，不要外传。")
-    print("  关闭这个窗口就会停止。\n", flush=True)
+        print("  局域网设备请把 127.0.0.1 换成这台电脑的 IP，并保留 token。口令等于全部权限，不要外传。\n  On other devices, replace 127.0.0.1 with this computer's IP and keep the token private.")
+    print("  关闭这个窗口就会停止。Close this window to stop.\n", flush=True)
     if not args.no_open:
         threading.Timer(1.0, webbrowser.open, [page]).start()
     uvicorn.run(create_app(token, port), host=args.host, port=port, log_level="warning")

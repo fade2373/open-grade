@@ -28,7 +28,7 @@ def html(client, eid, **q):
 
 
 def data(text):
-    return json.loads(re.search(r"const D = (\{.*?\}), \$ = ", text, re.S)[1])
+    return json.loads(re.search(r"const D = (\{.*?\}), tr = ", text, re.S)[1])
 
 
 def test_class_version_is_anonymous_and_offline(client, done):

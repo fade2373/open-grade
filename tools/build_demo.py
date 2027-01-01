@@ -1,8 +1,9 @@
 """生成演示考试：题目自编、学生虚构、笔迹由开源字体（SIL OFL）合成，不含任何真实学生信息。
 
-用法：python tools/build_demo.py <字体目录>
+用法：python tools/build_demo.py <字体目录> [en]，加 en 生成英文版，文字在 demo_en.py
 字体目录需含 LongCang-Regular.ttf、ZhiMangXing-Regular.ttf、MaShanZheng-Regular.ttf（Google Fonts）
-和 SourceHanSerifCN-SemiBold.otf（思源宋体）。生成结果写入 src/opengrade/demo_data。
+和 SourceHanSerifCN-SemiBold.otf（思源宋体）；英文版另需 Caveat.ttf、Kalam.ttf、PatrickHand.ttf。
+生成结果写入 src/opengrade/demo_data。
 """
 import io
 import json
@@ -15,7 +16,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = Path(sys.argv[1])
-OUT = Path(__file__).resolve().parents[1] / "src/opengrade/demo_data"
+EN = "en" in sys.argv[2:]
+OUT = Path(__file__).resolve().parents[1] / "src/opengrade/demo_data" / ("en" if EN else "")
 W, H = 1240, 1754
 INK = (38, 52, 104)
 
@@ -24,6 +26,8 @@ def serif(size):
     return ImageFont.truetype(FONTS / "SourceHanSerifCN-SemiBold.otf", size)
 
 
+TITLE, SUBJECT = "物理随堂检测（演示）", "物理"
+NAME, CLASS = "演示{:02d}", "示例班"
 HAND = ["LongCang-Regular.ttf", "ZhiMangXing-Regular.ttf", "MaShanZheng-Regular.ttf"]
 
 RUBRIC = {"instruction": "错别字不影响物理意义的不扣分；计算题结果不带单位扣 1 分。", "questions": [
@@ -62,6 +66,34 @@ DRAW = {"good": ("法线为虚线并垂直镜面，反射角等于入射角，�
         "nonormal": ("只画了反射光线，没有画法线", 2, 0, {}),
         "wrong": ("反射光线明显偏高，与入射角不等，有箭头", 1, 1, {"B": ("ok", 0, "")})}
 
+T = {
+    "head": "物理随堂检测 · 答题卡", "sub": "满分 32 分    （OpenGrade 演示卷，内容与学生均为虚构）",
+    "who": [(115, "姓名：______________     班级：__________     得分：")],
+    "h1": "一、选择题（每题 2 分，第 6 题为多选，漏选得 1 分）",
+    "qs": ["1. 下列物态变化中，需要吸热的是（A 凝固  B 熔化  C 液化  D 凝华）", "2. 声音在下列介质中传播最快的是（A 空气  B 水  C 钢铁  D 真空）",
+           "3. 下列属于光的直线传播的是（A 影子  B 倒影  C 彩虹  D 放大镜）", "4. 下列物体属于光源的是（A 月亮  B 镜子  C 银幕  D 太阳）",
+           "5. 正常人的体温约为（A 27℃  B 37℃  C 47℃  D 57℃）", "6. 能加快蒸发的做法有（A 升温  B 密封  C 通风  D 摊开）"],
+    "h2": "二、填空题（每空 2 分）",
+    "7a": "7. 夏天，冰糕周围会“冒白气”，这是空气中的水蒸气遇冷", "7b": ["发生 (1) ", "____________", " 形成的小水滴，此过程 (2) ", "____________", " 热。"],
+    "8a": ["8. 小明站在平面镜前 2 m 处，像到他的距离是 (1) ", "____________", " m；"], "8b": ["他向镜子走近，像的大小 (2) ", "____________", " 。"],
+    "h3": "三、作图题（3 分）", "9": "9. 一束光斜射到平面镜上的 O 点，画出法线和反射光线。",
+    "h4": "四、解答题（共 9 分）", "10": "10. 一辆汽车 0.5 h 行驶 36 km。(1) 求它的平均速度；(2) 合多少 m/s？",
+    "11": "11. 湿衣服放在通风的地方干得快，为什么？（4 分）", "id": "考号填涂（两位）", "draft": "草稿区（不计分）",
+    "dispute": "标准没有写明这种说法，请老师定口径", "near": "表述接近标准，从宽给分", "miss": "没有达到判据要求", "none": "未作答",
+    "7.1": ("写出液化", "没有写出液化"), "7.2": ("判断为放热", "应为放热"), "8.1": ("像距与物距相等，合计 4 m", "应为 4 m"), "8.2": ("判断正确", "像的大小不变"),
+    "9.1": ("角度正确，带箭头", "角度或箭头有一项不符"), "9.2": ("虚线法线垂直镜面", "没有画法线"),
+    "10.1": ("公式、代入、结果和单位齐全", "公式、代入或单位有缺漏"), "10.2": ("换算正确", "换算或单位有误"), "11.1": ("答出空气流动加快和蒸发加快", "只答出其中一点或没有答到要点"),
+}
+# 填空处落笔的位置
+AT = {"7.1": (265, 950), "7.2": (780, 950), "8.1": (770, 1075), "8.2": (525, 1150)}
+if EN:
+    import demo_en
+    globals().update({k: v for k, v in vars(demo_en).items() if k.isupper() or k[0] == "C"})
+    for a, b, parts, x, y in (("7.1", "7.2", T["7b"], 126, 950), ("8.1", None, T["8a"], 90, 1075), ("8.2", None, T["8b"], 126, 1150)):
+        AT[a] = (round(x + serif(26).getlength(parts[0])) + 14, y)
+        if b:
+            AT[b] = (round(x + serif(26).getlength("".join(parts[:3]))) + 14, y)
+
 KEY = ["B", "C", "A", "D", "B", "ACD"]
 PLAN = [  # 选择题作答, 7.1, 7.2, 8.1, 8.2, 作图, 10, 11
     (KEY, 0, 0, 0, 0, "good", 0, 0), (["B", "C", "A", "D", "B", "AC"], 0, 0, 0, 2, "noarrow", 1, 3),
@@ -75,31 +107,29 @@ PLAN = [  # 选择题作答, 7.1, 7.2, 8.1, 8.2, 作图, 10, 11
 def template():
     a, b = Image.new("RGB", (W, H), "white"), Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(a)
-    d.text((W / 2, 92), "物理随堂检测 · 答题卡", font=serif(44), fill="black", anchor="mm")
-    d.text((W / 2, 146), "满分 32 分    （OpenGrade 演示卷，内容与学生均为虚构）", font=serif(21), fill=(90, 90, 90), anchor="mm")
+    d.text((W / 2, 92), T["head"], font=serif(44), fill="black", anchor="mm")
+    d.text((W / 2, 146), T["sub"], font=serif(21), fill=(90, 90, 90), anchor="mm")
     d.rectangle((90, 185, 1150, 262), outline="black", width=2)
-    d.text((115, 206), "姓名：______________     班级：__________     得分：", font=serif(27), fill="black")
+    for x, t in T["who"]:
+        d.text((x, 206), t, font=serif(27), fill="black")
     for x, y in ((40, 40), (W - 70, 40), (40, H - 70), (W - 70, H - 70)):
         d.rectangle((x, y, x + 30, y + 30), fill="black")
         ImageDraw.Draw(b).rectangle((x, y, x + 30, y + 30), fill="black")
-    d.text((90, 300), "一、选择题（每题 2 分，第 6 题为多选，漏选得 1 分）", font=serif(28), fill="black")
-    qs = ["1. 下列物态变化中，需要吸热的是（A 凝固  B 熔化  C 液化  D 凝华）", "2. 声音在下列介质中传播最快的是（A 空气  B 水  C 钢铁  D 真空）",
-          "3. 下列属于光的直线传播的是（A 影子  B 倒影  C 彩虹  D 放大镜）", "4. 下列物体属于光源的是（A 月亮  B 镜子  C 银幕  D 太阳）",
-          "5. 正常人的体温约为（A 27℃  B 37℃  C 47℃  D 57℃）", "6. 能加快蒸发的做法有（A 升温  B 密封  C 通风  D 摊开）"]
-    for i, t in enumerate(qs):
+    d.text((90, 300), T["h1"], font=serif(28), fill="black")
+    for i, t in enumerate(T["qs"]):
         d.text((110, 352 + i * 44), t, font=serif(23), fill=(40, 40, 40))
     for i in range(6):
         x = 110 + i * 170
         d.rectangle((x, 638, x + 170, 684), outline="black", width=2)
         d.rectangle((x, 684, x + 170, 768), outline="black", width=2)
         d.text((x + 85, 661), str(i + 1), font=serif(25), fill="black", anchor="mm")
-    d.text((90, 830), "二、填空题（每空 2 分）", font=serif(28), fill="black")
-    d.text((90, 890), "7. 夏天，冰糕周围会“冒白气”，这是空气中的水蒸气遇冷", font=serif(26), fill="black")
-    d.text((126, 965), "发生 (1) ____________ 形成的小水滴，此过程 (2) ____________ 热。", font=serif(26), fill="black")
-    d.text((90, 1090), "8. 小明站在平面镜前 2 m 处，像到他的距离是 (1) ____________ m；", font=serif(26), fill="black")
-    d.text((126, 1165), "他向镜子走近，像的大小 (2) ____________ 。", font=serif(26), fill="black")
-    d.text((90, 1290), "三、作图题（3 分）", font=serif(28), fill="black")
-    d.text((90, 1340), "9. 一束光斜射到平面镜上的 O 点，画出法线和反射光线。", font=serif(26), fill="black")
+    d.text((90, 830), T["h2"], font=serif(28), fill="black")
+    d.text((90, 890), T["7a"], font=serif(26), fill="black")
+    d.text((126, 965), "".join(T["7b"]), font=serif(26), fill="black")
+    d.text((90, 1090), "".join(T["8a"]), font=serif(26), fill="black")
+    d.text((126, 1165), "".join(T["8b"]), font=serif(26), fill="black")
+    d.text((90, 1290), T["h3"], font=serif(28), fill="black")
+    d.text((90, 1340), T["9"], font=serif(26), fill="black")
     mx, my = 620, 1650
     d.line((300, my, 940, my), fill="black", width=5)
     for x in range(310, 940, 24):
@@ -107,19 +137,19 @@ def template():
     d.text((mx + 6, my + 14), "O", font=serif(26), fill="black")
     arrow(d, (mx - 260, my - 190), (mx, my), (0, 0, 0), 4, 0.5)
     d = ImageDraw.Draw(b)
-    d.text((90, 110), "四、解答题（共 9 分）", font=serif(28), fill="black")
-    d.text((90, 170), "10. 一辆汽车 0.5 h 行驶 36 km。(1) 求它的平均速度；(2) 合多少 m/s？", font=serif(26), fill="black")
-    d.text((90, 760), "11. 湿衣服放在通风的地方干得快，为什么？（4 分）", font=serif(26), fill="black")
+    d.text((90, 110), T["h4"], font=serif(28), fill="black")
+    d.text((90, 170), T["10"], font=serif(26), fill="black")
+    d.text((90, 760), T["11"], font=serif(26), fill="black")
     for y in (900, 985, 1070):
         d.line((110, y, 1130, y), fill=(150, 150, 150), width=2)
-    d.text((90, 1395), "考号填涂（两位）", font=serif(24), fill="black")
+    d.text((90, 1395), T["id"], font=serif(24), fill="black")
     for c in range(2):
         for r in range(10):
             x, y = bubble(c, r)
             d.rounded_rectangle((x - 17, y - 9, x + 17, y + 9), 8, outline=(90, 90, 90), width=2)
             d.text((x, y), str(r), font=serif(13), fill=(120, 120, 120), anchor="mm")
     d.rectangle((90, 1180, 1150, 1330), outline=(170, 170, 170), width=2)
-    d.text((110, 1195), "草稿区（不计分）", font=serif(21), fill=(130, 130, 130))
+    d.text((110, 1195), T["draft"], font=serif(21), fill=(130, 130, 130))
     return a, b
 
 
@@ -140,7 +170,7 @@ def write(img, rng, font, xy, text, size):
     x, y = xy
     for ch in text:
         latin = ch.isascii()
-        f = ImageFont.truetype(FONTS / (HAND[0] if latin else font), int(size * (1.12 if latin else 1) * rng.uniform(0.94, 1.06)))
+        f = ImageFont.truetype(FONTS / (font if EN else HAND[0] if latin else font), int(size * (1.12 if latin and not EN else 1) * rng.uniform(0.94, 1.06)))
         tile = Image.new("L", (size * 2, size * 2), 0)
         ImageDraw.Draw(tile).text((size // 2, size // 3), ch, font=f, fill=rng.randint(215, 255))
         if ch in "=÷×/℃—":
@@ -155,7 +185,7 @@ def write(img, rng, font, xy, text, size):
             elif ch == "÷":
                 g.line((c - r, c, c + r, c), fill=240, width=3), g.ellipse((c - 3, c - 13, c + 3, c - 7), fill=240), g.ellipse((c - 3, c + 7, c + 3, c + 13), fill=240)
         tile = tile.rotate(rng.uniform(-5, 5), Image.BICUBIC)
-        box = tile.getbbox() or (0, 0, size // 2, 1)
+        box = tile.getbbox() or (0, 0, size // (4 if EN else 2), 1)
         img.paste(Image.new("RGB", tile.size, INK), (round(x - box[0]), round(y - size / 3 + rng.uniform(-3, 3))), tile)
         x += box[2] - box[0] + size * 0.07
     return x
@@ -166,14 +196,14 @@ def paper(n, plan, pages, spots):
     rng = random.Random(7000 + n)
     a, b = (p.copy() for p in pages)
     font = HAND[n % 3]
-    write(a, rng, font, (208, 200), f"演示{n + 1:02d}", 38)
-    write(a, rng, font, (620, 200), "示例班", 34)
+    write(a, rng, font, (208, 200), NAME.format(n + 1), 38)
+    write(a, rng, font, (620, 200), CLASS, 34)
     picks, i7, i72, i81, i82, drawing, i10, i11 = plan
     for i, c in enumerate(picks):
         x = 195 - len(c) * 16 + i * 170
         end = write(a, rng, font, (x, 698), c, 50) if c else x + 40
         spots[str(i + 1)] = (0, x, 692, end, 756)
-    for pid, x, y, text, size in (("7.1", 265, 950, C7[i7][0], 52), ("7.2", 780, 950, C72[i72][0], 52), ("8.1", 770, 1075, C81[i81][0], 50), ("8.2", 525, 1150, C82[i82][0], 52)):
+    for pid, x, y, text, size in (("7.1", *AT["7.1"], C7[i7][0], 52), ("7.2", *AT["7.2"], C72[i72][0], 52), ("8.1", *AT["8.1"], C81[i81][0], 50), ("8.2", *AT["8.2"], C82[i82][0], 52)):
         end = write(a, rng, font, (x, y), text, size) if text else x + 110
         spots[pid] = (0, x, y - 8, end, y + size)
     d, (ox, oy) = ImageDraw.Draw(a), (620, 1650)
@@ -226,8 +256,8 @@ def reads(plan, spots, regions, rng):
             if odd and r in odd:
                 status, s, doubt = odd[r]
             if r == "C" and odd and any(v[0] == "dispute" for v in odd.values()) and score == 0:
-                status, s, doubt = "dispute", None, "标准没有写明这种说法，请老师定口径"
-            why = reason if s == score else ("表述接近标准，从宽给分" if (s or 0) > score else "没有达到判据要求")
+                status, s, doubt = "dispute", None, T["dispute"]
+            why = reason if s == score else (T["near"] if (s or 0) > score else T["miss"])
             cell[r] = {"status": status, "text": text, "score": s, "reason": why, "doubt": doubt, "box": near(pid)}
         out[pid] = cell
 
@@ -235,17 +265,16 @@ def reads(plan, spots, regions, rng):
         return good if score == full else bad
     for i, c in enumerate(picks):
         put(str(i + 1), c, 0)
-    for pid, (t, s, odd), ok, bad in (("7.1", C7[i7], "写出液化", "没有写出液化"), ("7.2", C72[i72], "判断为放热", "应为放热"),
-                                      ("8.1", C81[i81], "像距与物距相等，合计 4 m", "应为 4 m"), ("8.2", C82[i82], "判断正确", "像的大小不变")):
-        put(pid, t, s, odd, why(s, 2, ok, bad) if t else "未作答")
-    t, s1, s2, odd = DRAW[drawing]
-    put("9.1", t, s1, odd, why(s1, 2, "角度正确，带箭头", "角度或箭头有一项不符"))
-    put("9.2", t, s2, {}, why(s2, 1, "虚线法线垂直镜面", "没有画法线"))
+    for pid, (t, s, odd) in (("7.1", C7[i7]), ("7.2", C72[i72]), ("8.1", C81[i81]), ("8.2", C82[i82])):
+        put(pid, t, s, odd, why(s, 2, *T[pid]) if t else T["none"])
+    d, s1, s2, odd = DRAW[drawing]
+    put("9.1", d, s1, odd, why(s1, 2, *T["9.1"]))
+    put("9.2", d, s2, {}, why(s2, 1, *T["9.2"]))
     (l1, l2), s1, s2, odd = C10[i10]
-    put("10.1", l1, s1, odd, why(s1, 3, "公式、代入、结果和单位齐全", "公式、代入或单位有缺漏"))
-    put("10.2", l2, s2, {}, why(s2, 2, "换算正确", "换算或单位有误") if l2 else "未作答")
+    put("10.1", l1, s1, odd, why(s1, 3, *T["10.1"]))
+    put("10.2", l2, s2, {}, why(s2, 2, *T["10.2"]) if l2 else T["none"])
     t, s, odd = C11[i11]
-    put("11.1", "".join(t), s, odd, why(s, 4, "答出空气流动加快和蒸发加快", "只答出其中一点或没有答到要点") if t[0] else "未作答")
+    put("11.1", (" " if EN else "").join(t), s, odd, why(s, 4, *T["11.1"]) if t[0] else T["none"])
     return out
 
 
@@ -263,10 +292,10 @@ if __name__ == "__main__":
 
     def box(page, x0, y0, x1, y1):
         return {"page": page, "x": round(x0 / W, 4), "y": round(y0 / H, 4), "w": round((x1 - x0) / W, 4), "h": round((y1 - y0) / H, 4)}
-    regions = {"选择题": [box(0, 90, 625, 1150, 785)], "7": [box(0, 80, 880, 1160, 1030)], "8": [box(0, 80, 1080, 1160, 1230)],
+    regions = {RUBRIC["questions"][0]["id"]: [box(0, 90, 625, 1150, 785)], "7": [box(0, 80, 880, 1160, 1030)], "8": [box(0, 80, 1080, 1160, 1230)],
                "9": [box(0, 80, 1346, 1160, 1715)], "10": [box(1, 80, 160, 1160, 560)], "11": [box(1, 80, 750, 1160, 1120)]}
-    data = {"title": "物理随堂检测（演示）", "subject": "物理", "rubric": RUBRIC, "regions": regions, "masks": [box(0, 92, 187, 830, 260)],
-            "total": box(0, 930, 192, 1140, 256), "number": box(1, 320, 1379, 440, 1679) | {"kind": "bubble", "digits": 2}, "students": [{"id": f"{i + 1:02d}", "name": f"演示{i + 1:02d}", "class_name": "示例班"} for i in range(len(PLAN))],
+    data = {"title": TITLE, "subject": SUBJECT, "rubric": RUBRIC, "regions": regions, "masks": [box(0, 92, 187, 830, 260)],
+            "total": box(0, 930, 192, 1140, 256), "number": box(1, 320, 1379, 440, 1679) | {"kind": "bubble", "digits": 2}, "students": [{"id": f"{i + 1:02d}", "name": NAME.format(i + 1), "class_name": CLASS} for i in range(len(PLAN))],
             "reads": {f"P{i + 1:03d}": reads(plan, spots[i], regions, random.Random(i)) for i, plan in enumerate(PLAN)}}
     with io.open(OUT / "demo.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)

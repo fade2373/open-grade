@@ -8,7 +8,7 @@ import json
 import re
 from importlib.resources import files
 
-from . import grading, imaging, providers
+from . import grading, i18n, imaging, providers
 from . import rubric as rb
 from .plugins import builtin
 
@@ -33,10 +33,10 @@ def _read(cell):
     return next((cell["reads"][k] for k in "CAB" if k in cell["reads"] and cell["reads"][k]["fresh"]), None)
 
 
-def _label(q, p):
+def _label(lang, q, p):
     if q["type"] == "choice":
-        return f"第 {p['id']} 题"
-    head = f"第 {q['id']} 题" if q["id"][:1].isdigit() else q["id"]
+        return i18n.tr(lang, "第 {0} 题", p["id"])
+    head = i18n.tr(lang, "第 {0} 题", q["id"]) if q["id"][:1].isdigit() else q["id"]
     return head if len(q["points"]) == 1 else f"{head} {p['label'] or p['id']}"
 
 
@@ -83,11 +83,11 @@ def weak_points(ctx, ink=True, names=False):
             lost.append(who["name"] if who else paper["id"])
             if not read:
                 continue
-            g = groups.setdefault("" if blank else _norm(text), {"text": "没有写" if blank else text, "n": 0, "img": None})
+            g = groups.setdefault("" if blank else _norm(text), {"text": i18n.tr(i18n.of(st), "没有写") if blank else text, "n": 0, "img": None})
             g["n"] += 1
             if ink and not blank and not g["img"] and q["type"] != "choice":
                 g["img"] = _ink(ctx, paper, c)
-        item = {"id": p["id"], "label": _label(q, p), "title": q["title"] if q["type"] != "choice" else "", "stem": q["stem"], "type": q["type"],
+        item = {"id": p["id"], "label": _label(i18n.of(st), q, p), "title": q["title"] if q["type"] != "choice" else "", "stem": q["stem"], "type": q["type"],
                 "answer": p["answer"], "criterion": p["criterion"], "max": p["max"], "rate": rates[p["id"]]["rate"], "lost": len(lost), "best": best,
                 "options": [{"k": k, "n": options.get(k, 0), "ok": k in p["answer"]} for k in sorted(set("ABCD") | set(options) | set(p["answer"]))] if q["type"] == "choice" else [],
                 "groups": sorted(groups.values(), key=lambda g: -g["n"])[:4]}
@@ -114,17 +114,19 @@ def page(ctx, names=False, ink=True):
     by_id = {p["id"]: p for p in res["points"]}
     notes = ctx.exam.get("lesson")
     data = {"title": st["info"]["title"], "subject": st["info"]["subject"], "summary": s, "bins": bins, "overall": notes["overall"],
-            "rates": [{"label": _label(q, p), "rate": by_id[p["id"]]["rate"]} for q, p in rb.iter_points(st["rubric"]) if by_id[p["id"]]["rate"] is not None],
+            "rates": [{"label": _label(i18n.of(st), q, p), "rate": by_id[p["id"]]["rate"]} for q, p in rb.iter_points(st["rubric"]) if by_id[p["id"]]["rate"] is not None],
             "points": [p | notes["points"].get(p["id"], {}) for p in weak_points(ctx, ink, names)], "teacher": names,
             "rows": sorted(({"name": r["name"] or r["paper"], "score": r["low"]} for r in done), key=lambda r: -r["score"]) if names else []}
+    html = (files("opengrade") / "templates" / "lesson.html").read_text("utf-8")
+    data |= {"lang": i18n.of(st), "words": {k: v for k, v in i18n.words(i18n.of(st)).items() if k in html or k in ("{0} 人", "{0} 讲评", "平均分，满分 {0}")}}
     text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    return (files("opengrade") / "templates" / "lesson.html").read_text("utf-8").replace("/*DATA*/null", text)
+    return html.replace("/*DATA*/null", text)
 
 
 def _sentence(value):
     """AI 写的话：限长，去掉它不该写的数字统计。"""
     text = re.sub(r"\s+", " ", str(value or "")).strip()[:160]
-    keep = [x for x in re.split(r"(?<=[。！？；])", text) if not re.search(r"\d+(\.\d+)?\s*(%|％|人|名|分之)|百分之|\d+\s*位同学", x)]
+    keep = [x for x in re.split(r"(?<=[。！？；])|(?<=[.!?])(?=\s)", text) if not re.search(r"\d+(\.\d+)?\s*(%|％|人|名|分之)|百分之|\d+\s*(位同学|students|percent|pupils)", x)]
     return "".join(keep).strip()
 
 
@@ -151,7 +153,7 @@ def write(ctx, profile):
     weak = material(ctx)
     if not weak:
         raise ValueError("没有得分率偏低的题，不用写讲评")
-    answer, usage = providers.chat(profile, SYSTEM, json.dumps(weak, ensure_ascii=False, indent=1), [])
+    answer, usage = providers.chat(profile, SYSTEM + i18n.ask_in(i18n.of(ctx.state)), json.dumps(weak, ensure_ascii=False, indent=1), [])
     return {"points": save(ctx, grading.parse_json(answer)), "usage": usage}
 
 

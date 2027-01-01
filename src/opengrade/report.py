@@ -1,5 +1,6 @@
 """成绩统计与导出：Excel、CSV。"""
 import csv
+import functools
 import io
 import statistics
 
@@ -7,7 +8,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from . import merge
+from . import i18n, merge
 from . import rubric as rb
 
 def results(st):
@@ -51,11 +52,12 @@ def _safe(value):
 
 
 def table(st, res):
-    head = ["试卷", "学号", "姓名", "班级", "总分", "名次", "状态"] + [f"第{q['id']}题" for q in st["rubric"]["questions"]]
+    t = functools.partial(i18n.tr, i18n.of(st))
+    head = [t(x) for x in ("试卷", "学号", "姓名", "班级", "总分", "名次", "状态")] + [t("第{0}题", q["id"]) if q["id"][:1].isdigit() else q["id"] for q in st["rubric"]["questions"]]
     body = []
     for r in res["rows"]:
         body.append([r["paper"], r["student_id"] or "", r["name"], r["class_name"], r["low"] if not r["pending"] else "", r.get("rank", ""),
-                     "已定" if not r["pending"] else f"{r['pending']} 处未定（{r['low']}–{r['high']}）"]
+                     t("已定") if not r["pending"] else t("{0} 处未定（{1}–{2}）", r["pending"], r["low"], r["high"])]
                     + [x["low"] if not x["pending"] else "" for x in (r["questions"][q["id"]] for q in st["rubric"]["questions"])])
     return [head] + [[_safe(c) for c in row] for row in body]
 
@@ -86,21 +88,22 @@ def sheet_bytes(sheets):
 
 
 def to_xlsx(st, label):
-    res = results(st)
+    res, t = results(st), functools.partial(i18n.tr, i18n.of(st))
     students = {s["id"]: s["name"] for s in st["students"]}
-    points = [["题号", "评分点", "题型", "满分", "平均分", "得分率", "满分人数", "零分人数", "未定", "常见失分作答"]]
+    points = [[t(x) for x in ("题号", "评分点", "题型", "满分", "平均分", "得分率", "满分人数", "零分人数", "未定", "常见失分作答")]]
     for p in res["points"]:
-        points.append([p["question"], p["id"], rb.TYPES[p["type"]], p["max"], p["mean"], p["rate"], p["full"], p["zero"], p["pending"],
-                       _safe("；".join(f"{t[:30]} ×{n}" for t, n in p["wrong"]))])
-    detail = [["试卷", "姓名", "评分点", "满分", "得分", "来源", "一阅", "二阅", "仲裁", "识读", "理由"]]
+        points.append([p["question"], p["id"], t(rb.TYPES[p["type"]]), p["max"], p["mean"], p["rate"], p["full"], p["zero"], p["pending"],
+                       _safe("；".join(f"{t(w[:30])} ×{n}" for w, n in p["wrong"]))])
+    detail = [[t(x) for x in ("试卷", "姓名", "评分点", "满分", "得分", "来源", "一阅", "二阅", "仲裁", "识读", "理由")]]
     for paper in st["papers"]:
         for _, p in rb.iter_points(st["rubric"]):
             c = st["cells"][f"{paper['id']}/{p['id']}"]
             reads = {k: r for k, r in c["reads"].items() if r["fresh"]}
             best = reads.get("C") or reads.get("A") or {}
-            detail.append([paper["id"], _safe(students.get(paper["student_id"], "")), p["id"], p["max"], c["score"], merge.SOURCES[c["source"]],
+            detail.append([paper["id"], _safe(students.get(paper["student_id"], "")), p["id"], p["max"], c["score"], t(merge.SOURCES[c["source"]]),
                            *[reads[k]["score"] if k in reads else None for k in "ABC"], _safe(best.get("text", "")), _safe(best.get("reason", ""))])
     s = res["summary"]
     info = [["项目", "内容"], ["考试", _safe(st["info"]["title"])], ["版本", label], ["试卷数", s["papers"]], ["已全部定分", s["complete"]], ["满分", s["full"]],
             ["平均分", s["mean"]], ["中位数", s["median"]], ["最高", s["max"]], ["最低", s["min"]], ["说明", "平均分等只统计已全部定分的试卷"]]
-    return sheet_bytes([("成绩", table(st, res)), ("题目分析", points), ("逐点明细", detail), ("说明", info)])
+    info = [[t(k), t(v) if i in (0, len(info) - 1) else v] for i, (k, v) in enumerate(info)]
+    return sheet_bytes([(t("成绩"), table(st, res)), (t("题目分析"), points), (t("逐点明细"), detail), (t("说明"), info)])

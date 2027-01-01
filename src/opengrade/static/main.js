@@ -1,4 +1,4 @@
-import { $, esc, api, toast, fail, ask, busy, dialog, S, load, url, icon, menu } from './core.js';
+import { $, esc, api, toast, fail, ask, busy, dialog, S, load, url, icon, menu, tr, lang, LANGS, setLang } from './core.js';
 import * as rubric from './rubric.js';
 import * as sheet from './sheet.js';
 import * as papers from './papers.js';
@@ -6,7 +6,7 @@ import * as grade from './grade.js';
 import * as review from './review.js';
 import * as results from './results.js';
 
-const TABS = { rubric: ['标准', rubric], sheet: ['答题卡', sheet], papers: ['卷子', papers], grade: ['AI 判', grade], review: ['你来定', review], results: ['成绩', results] };
+const TABS = { rubric: [tr`标准`, rubric], sheet: [tr`答题卡`, sheet], papers: [tr`卷子`, papers], grade: [tr`AI 判`, grade], review: [tr`你来定`, review], results: [tr`成绩`, results] };
 let view = null, poll = null, seq = 0;
 
 function stepState() {
@@ -24,10 +24,10 @@ function firstTab() {
   return Object.keys(TABS).find(k => s[k] !== 'ok' && !(k === 'papers' && s[k] === 'part')) || 'results';
 }
 function top(tab) {
-  const brand = `<a class="brand" href="#/" aria-label="回到首页"><img src="logo.svg" alt=""><b>OpenGrade</b></a>`;
-  if (!tab) { $('#top').innerHTML = `${brand}<span class="grow"></span><a class="plain" href="#/settings">设置</a>`; return; }
+  const brand = `<a class="brand" href="#/" aria-label="${tr`回到首页`}"><img src="logo.svg" alt=""><b>OpenGrade</b></a>`;
+  if (!tab) { $('#top').innerHTML = `${brand}<span class="grow"></span><select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${n}</option>`).join('')}</select><a class="plain" href="#/settings">${tr`设置`}</a>`; $('#lang').onchange = e => setLang(e.target.value); return; }
   const s = stepState(), at = Object.keys(TABS).indexOf(tab);
-  $('#top').innerHTML = `${brand}<nav aria-label="步骤">${Object.entries(TABS).map(([k, [name]], i) => `<a href="#/e/${S.id}/${k}" class="${k === tab ? 'on' : ''} ${s[k]}" ${k === tab ? 'aria-current="step"' : ''}><em>${s[k] === 'ok' && k !== tab ? '✓' : i + 1}</em>${name}</a>`).join('')}</nav><a class="plain" href="#/settings">设置</a>`;
+  $('#top').innerHTML = `${brand}<nav aria-label="${tr`步骤`}">${Object.entries(TABS).map(([k, [name]], i) => `<a href="#/e/${S.id}/${k}" class="${k === tab ? 'on' : ''} ${s[k]}" ${k === tab ? 'aria-current="step"' : ''}><em>${s[k] === 'ok' && k !== tab ? '✓' : i + 1}</em>${name}</a>`).join('')}</nav><a class="plain" href="#/settings">${tr`设置`}</a>`;
   $('#top').style.setProperty('--at', at);
 }
 // 底部只放一个“下一步”。页面导出 next() 返回 {label, note, run | href, off}
@@ -51,6 +51,7 @@ async function route() {
   if ($('#dialog').open) $('#dialog').close();
   const el = $('#view');
   try {
+    if (parts[0] === 'demo') { const { id } = await api('/demo?lang=' + lang, { method: 'POST' }); history.replaceState(null, '', `#/e/${id}/review`); return route(); }
     if (parts[0] === 'e' && parts[1]) {
       S.id = parts[1];
       await load();
@@ -65,7 +66,7 @@ async function route() {
       dock();
       watch();
     } else {
-      document.title = 'OpenGrade 开源阅卷台';
+      document.title = tr`OpenGrade 开源阅卷台`;
       const mod = parts[0] === 'settings' ? await import('./settings.js') : { render: home, actions: homeActions };
       if (mine !== seq) return;
       view = { mod };
@@ -78,7 +79,7 @@ async function route() {
   } catch (e) {
     el.className = '';
     top();
-    el.innerHTML = `<div class="ask"><h1>打不开</h1><p>${esc(e.message)}</p><a class="btn primary huge" href="#/">回首页</a></div>`;
+    el.innerHTML = `<div class="ask"><h1>${tr`打不开`}</h1><p>${esc(e.message)}</p><a class="btn primary huge" href="#/">${tr`回首页`}</a></div>`;
     dock();
   }
 }
@@ -104,8 +105,8 @@ async function watch() {
     top(current.tab);
     await current.mod.render($('#view'), [], true);
     dock();
-    if (job?.state === 'error') toast(job.errors.at(-1) || '任务失败', 'bad');
-    else if (job?.state === 'done' && job.failed) toast(`${job.failed} 处没成功`, 'bad');
+    if (job?.state === 'error') toast(tr(job.errors.at(-1)) || tr`任务失败`, 'bad');
+    else if (job?.state === 'done' && job.failed) toast(tr`${job.failed} 处没成功`, 'bad');
   }
 }
 document.addEventListener('og:watch', watch);
@@ -127,26 +128,26 @@ window.addEventListener('beforeunload', e => { if (view?.mod.dirty?.()) e.preven
 async function home(el) {
   const list = await api('/exams');
   if (!list.length) {
-    el.innerHTML = `<div class="ask"><img class="biglogo" src="logo.svg" alt=""><h1>AI 先判，你来定</h1><button class="primary huge" data-act="create">开始一场考试</button><button class="link" data-act="demo">先看看演示</button></div>`;
+    el.innerHTML = `<div class="ask"><img class="biglogo" src="logo.svg" alt=""><h1>${tr`AI 先判，你来定`}</h1><button class="primary huge" data-act="create">${tr`开始一场考试`}</button><button class="link" data-act="demo">${tr`先看看演示`}</button></div>`;
     return;
   }
-  el.innerHTML = `<div class="wrap"><div class="shelf"><button class="sheetcard new" data-act="create"><span class="thumb">${icon('plus')}</span><b>新考试</b></button>${list.map(card).join('')}</div><button class="link center-block" data-act="demo">打开演示考试</button></div>`;
+  el.innerHTML = `<div class="wrap"><div class="shelf"><button class="sheetcard new" data-act="create"><span class="thumb">${icon('plus')}</span><b>${tr`新考试`}</b></button>${list.map(card).join('')}</div><button class="link center-block" data-act="demo">${tr`打开演示考试`}</button></div>`;
 }
 function card(x) {
   const pct = x.cells ? Math.round((x.cells - x.pending) / x.cells * 100) : 0;
-  const state = x.job?.state === 'running' ? `${x.job.label}中…` : !x.questions ? '填评分标准' : !x.papers ? '放卷子' : x.pending ? `还有 ${x.pending} 处` : '已定完';
-  return `<div class="sheetcard"><a href="#/e/${x.id}"><span class="thumb">${x.template ? `<img loading="lazy" alt="" src="/api/exams/${x.id}/template/0.jpg?w=420">` : icon('page')}${x.cells && pct < 100 ? `<i class="meter" style="width:${pct}%"></i>` : ''}</span><b>${esc(x.title)}</b><small>${esc([x.subject, state].filter(Boolean).join('　'))}</small></a>${menu([['rename', '改名', `data-id="${x.id}" data-title="${esc(x.title)}" data-subject="${esc(x.subject)}" data-reads="${x.reads}"`], ['remove', '删除', `data-id="${x.id}" data-title="${esc(x.title)}"`]])}</div>`;
+  const state = x.job?.state === 'running' ? tr`${tr(x.job.label)}中…` : !x.questions ? tr`填评分标准` : !x.papers ? tr`放卷子` : x.pending ? tr`还有 ${x.pending} 处` : tr`已定完`;
+  return `<div class="sheetcard"><a href="#/e/${x.id}"><span class="thumb">${x.template ? `<img loading="lazy" alt="" src="/api/exams/${x.id}/template/0.jpg?w=420">` : icon('page')}${x.cells && pct < 100 ? `<i class="meter" style="width:${pct}%"></i>` : ''}</span><b>${esc(x.title)}</b><small>${esc([x.subject, state].filter(Boolean).join('　'))}</small></a>${menu([['rename', tr`改名`, `data-id="${x.id}" data-title="${esc(x.title)}" data-subject="${esc(x.subject)}" data-reads="${x.reads}"`], ['remove', tr`删除`, `data-id="${x.id}" data-title="${esc(x.title)}"`]])}</div>`;
 }
 const homeActions = {
   create() {
-    const d = dialog(`<form class="onefield"><h2>给这场考试起个名</h2><input name="title" required maxlength="80" autofocus placeholder="九年级数学 第三单元"><footer><button class="primary huge">开始</button></footer></form>`, 'small');
-    $('form', d).onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { const { id } = await api('/exams', { body: { title: e.target.elements.title.value } }); d.close(); location.hash = `#/e/${id}/rubric`; }); };
+    const d = dialog(`<form class="onefield"><h2>${tr`给这场考试起个名`}</h2><input name="title" required maxlength="80" autofocus placeholder="${tr`九年级数学 第三单元`}"><footer><button class="primary huge">${tr`开始`}</button></footer></form>`, 'small');
+    $('form', d).onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { const { id } = await api('/exams', { body: { title: e.target.elements.title.value, lang } }); d.close(); location.hash = `#/e/${id}/rubric`; }); };
   },
-  demo: el => busy(el, async () => { const { id } = await api('/demo', { method: 'POST' }); location.hash = `#/e/${id}/review`; }),
+  demo: el => busy(el, async () => { const { id } = await api('/demo?lang=' + lang, { method: 'POST' }); location.hash = `#/e/${id}/review`; }),
   rename(el) {
-    const { id, title, subject, reads } = el.dataset, d = dialog(`<form><h2>改名</h2><label>名称<input name="title" required maxlength="80" value="${esc(title)}"></label><label>学科<input name="subject" maxlength="40" value="${esc(subject)}" placeholder="可不填"></label><footer><button type="button" data-close>取消</button><button class="primary">好了</button></footer></form>`, 'small');
+    const { id, title, subject, reads } = el.dataset, d = dialog(`<form><h2>${tr`改名`}</h2><label>${tr`名称`}<input name="title" required maxlength="80" value="${esc(title)}"></label><label>${tr`学科`}<input name="subject" maxlength="40" value="${esc(subject)}" placeholder="${tr`可不填`}"></label><footer><button type="button" data-close>${tr`取消`}</button><button class="primary">${tr`好了`}</button></footer></form>`, 'small');
     $('form', d).onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { await api('/exams/' + id, { method: 'PATCH', body: { title: e.target.elements.title.value, subject: e.target.elements.subject.value, reads: +reads } }); d.close(); home($('#view')); }); };
   },
-  async remove(el) { if (!await ask('删除这场考试？', `「${el.dataset.title}」会移到回收文件夹。`, '删除', true)) return; await api('/exams/' + el.dataset.id, { method: 'DELETE' }); home($('#view')); },
+  async remove(el) { if (!await ask(tr`删除这场考试？`, tr`「${el.dataset.title}」会移到回收文件夹。`, tr`删除`, true)) return; await api('/exams/' + el.dataset.id, { method: 'DELETE' }); home($('#view')); },
 };
 route();

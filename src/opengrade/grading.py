@@ -6,7 +6,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 
-from . import annotate, api, imaging, merge, plugins, providers
+from . import annotate, api, i18n, imaging, merge, plugins, providers
 from . import rubric as rb
 from .store import now
 
@@ -167,12 +167,14 @@ def judge(exam, st, profile, paper, question, points, reader, client=None, stop=
         return check_rows(question, points, rows), {"input": 0, "output": 0}
     img = imaging.to_jpg(imaging.shrink(shot, MAX_IMAGE_SIDE))
     prompt = question_prompt(st["rubric"], question, points)
+    lang = i18n.of(st)
     system = SYSTEM
     if reader == "C":
         system += ARBITER
         cells = st["cells"]
         prompt += "\n" + arbiter_notes(points, {(p["id"], k): r for p in points
                                                 for k, r in cells[f"{paper['id']}/{p['id']}"]["reads"].items() if r["fresh"]})
+    system += i18n.ask_in(lang)
     used = {"input": 0, "output": 0}
     error = None
     for _ in range(2):
@@ -337,6 +339,6 @@ DRAFT = """你是学科教研员。请根据老师提供的试卷、答案图片
 要求：选择题 answer 只写选项字母，每小题一个评分点；填空每空一个评分点；解答题按得分步骤拆分；作图题按作图要点拆分。"""
 
 
-def draft_rubric(profile, text, images):
-    answer, usage = providers.chat(profile, DRAFT, "【老师提供的材料】\n" + (text.strip() or "见图片"), images)
+def draft_rubric(profile, text, images, lang="zh"):
+    answer, usage = providers.chat(profile, DRAFT + i18n.ask_in(lang), "【老师提供的材料】\n" + (text.strip() or "见图片"), images)
     return rb.normalize(parse_json(answer)), usage

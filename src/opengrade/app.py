@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import __version__, annotate, api, demo, exchange, exporters, grading, identify, imaging, lesson, merge, plugins, providers, report
+from . import __version__, annotate, api, demo, exchange, exporters, grading, i18n, identify, imaging, lesson, merge, plugins, providers, report
 from . import rubric as rb
 from .store import Conflict, Exam, NotFound, parse_roster
 
@@ -28,6 +28,7 @@ class ExamIn(BaseModel):
     title: str
     subject: str = ""
     reads: Literal[1, 2] = 2
+    lang: str = Field("", max_length=10, description="考试的语言，如 zh、en。导出和 AI 写的说明跟着它走；改名时留空表示不变")
 
 
 class RubricIn(BaseModel):
@@ -225,11 +226,11 @@ def create_app(token=None, port=None):
 
     @app.post("/api/exams", status_code=201)
     def create(body: ExamIn):
-        return {"id": Exam.create(body.title, body.subject, body.reads).id}
+        return {"id": Exam.create(body.title, body.subject, body.reads, lang=body.lang or "zh").id}
 
     @app.post("/api/demo", status_code=201)
-    def create_demo():
-        return {"id": demo.create().id}
+    def create_demo(lang: str = "zh"):
+        return {"id": demo.create(lang).id}
 
     @app.get("/api/exams/{eid}")
     def exam_state(eid: str):
@@ -248,7 +249,7 @@ def create_app(token=None, port=None):
         idle(eid)
         if not body.title.strip():
             raise ValueError("考试名称不能为空")
-        e.put("info", e.get("info") | {"title": body.title.strip()[:80], "subject": body.subject.strip()[:40], "reads": body.reads})
+        e.put("info", e.get("info") | {"title": body.title.strip()[:80], "subject": body.subject.strip()[:40], "reads": body.reads} | ({"lang": body.lang} if body.lang else {}))
         return {"ok": True}
 
     @app.delete("/api/exams/{eid}")
@@ -279,21 +280,22 @@ def create_app(token=None, port=None):
         return {"rubric": rb.parse_file(file.filename or "", await file.read())}
 
     @app.get("/api/rubric/sample.xlsx")
-    def sample():
-        return download(report.sheet_bytes([("评分标准", rb.to_rows(rb.normalize(rb.SAMPLE)))]), "评分标准模板.xlsx",
+    def sample(lang: str = "zh"):
+        return download(report.sheet_bytes([(i18n.tr(lang, "评分标准"), rb.to_rows(rb.normalize(rb.SAMPLE if lang == "zh" else rb.SAMPLE_EN), lang))]), i18n.tr(lang, "评分标准模板") + ".xlsx",
                         exporters.XLSX)
 
     @app.get("/api/exams/{eid}/rubric.{fmt}")
     def export_rubric(eid: str, fmt: Literal["json", "xlsx"]):
         e = Exam(eid)
-        data, name = e.get("rubric"), safe_name(e.get("info")["title"]) + "_评分标准." + fmt
+        data, lang = e.get("rubric"), i18n.of(e.get("info"))
+        name = f"{safe_name(e.get('info')['title'])}_{i18n.tr(lang, '评分标准')}.{fmt}"
         if fmt == "json":
             return download(json.dumps(data, ensure_ascii=False, indent=2).encode(), name, "application/json")
-        return download(report.sheet_bytes([("评分标准", rb.to_rows(data))]), name,
+        return download(report.sheet_bytes([(i18n.tr(lang, "评分标准"), rb.to_rows(data, lang))]), name,
                         exporters.XLSX)
 
     @app.post("/api/rubric/draft")
-    def draft(profile_id: str = Form(...), text: str = Form(""), files: list[UploadFile] = File([])):
+    def draft(profile_id: str = Form(...), text: str = Form(""), lang: str = Form("zh"), files: list[UploadFile] = File([])):
         """让 AI 从试卷或答案起草评分标准，只返回草稿。"""
         images = []
         for f in files:
@@ -303,7 +305,7 @@ def create_app(token=None, port=None):
             raise ValueError("请上传试卷或答案，或者粘贴文字")
         if len(images) > 20:
             raise ValueError("一次最多 20 页，请只传答案页")
-        rubric, usage = grading.draft_rubric(providers.profile(profile_id), text, images)
+        rubric, usage = grading.draft_rubric(providers.profile(profile_id), text, images, lang)
         return {"rubric": rubric, "usage": usage}
 
     # ---------- 答题卡模板 ----------
@@ -540,7 +542,7 @@ def create_app(token=None, port=None):
     def tasks(eid: str, reader: Literal["A", "B", "C"] = "A", q: str | None = None):
         """导出任务包，给没有接口的外部 Agent 判。"""
         e = Exam(eid)
-        return download(exchange.export(e, reader, [q] if q else None), f"{safe_name(e.get('info')['title'])}_{grading.READERS[reader]}任务包.zip", "application/zip")
+        return download(exchange.export(e, reader, [q] if q else None), f"{safe_name(e.get('info')['title'])}_{reader}_{i18n.tr(i18n.of(e.get('info')), '任务包')}.zip", "application/zip")
 
     @app.post("/api/exams/{eid}/reads")
     async def import_reads(eid: str, request: Request, dry_run: bool = True):
@@ -626,12 +628,13 @@ def create_app(token=None, port=None):
         if max(map(abs, (dx, dy, dx2, dy2))) > 50:
             raise ValueError("偏移量最多 50 毫米")
         st = merge.state(e)
+        lang = i18n.of(st)
         ids = {p for p in papers.split(",") if p}
         pending = [p["id"] for p in st["papers"] if (not ids or p["id"] in ids) and st["totals"][p["id"]]["pending"]]
         if x["final"] and pending and not draft:
             raise HTTPException(409, f"{len(pending)} 份试卷还有未定分：{'、'.join(pending[:8])}")
         digest = merge.score_digest(st)
-        label = next((f"定稿v{s['version']}" for s in e.snapshots() if s["digest"] == digest), "草稿")
+        label = next((i18n.tr(lang, "定稿v{0}", s["version"]) for s in e.snapshots() if s["digest"] == digest), i18n.tr(lang, "草稿"))
         try:
             content = x["run"](api.Ctx(e, st, label=label, papers=ids, ticks=ticks, offsets=[[dx, dy], [dx2, dy2]], query=dict(request.query_params)))
         except ValueError:
@@ -642,7 +645,7 @@ def create_app(token=None, port=None):
         if inline and x["mime"].startswith("text/html"):  # 隔离预览：页面脚本碰不到 OpenGrade 的接口
             return Response(content, media_type=x["mime"], headers={"Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
                                                                     "script-src 'unsafe-inline'; frame-ancestors 'self'; sandbox allow-scripts"})
-        return download(content, f"{safe_name(st['info']['title'])}_{label}_{x['title']}.{kind.rsplit('.', 1)[-1]}", x["mime"])
+        return download(content, f"{safe_name(st['info']['title'])}_{label}_{i18n.tr(lang, x['title'])}.{kind.rsplit('.', 1)[-1]}", x["mime"])
 
     @app.post("/api/exams/{eid}/lesson")
     def write_lesson(eid: str, profile_id: str):
@@ -653,7 +656,7 @@ def create_app(token=None, port=None):
     def lesson_material(eid: str):
         """写讲评要看的材料和要求，给外部 Agent 用。不含姓名。"""
         ctx = api.Ctx(Exam(eid))
-        return {"guide": lesson.SYSTEM, "material": lesson.material(ctx), "notes": ctx.exam.get("lesson")}
+        return {"guide": lesson.SYSTEM + i18n.ask_in(i18n.of(ctx.state)), "material": lesson.material(ctx), "notes": ctx.exam.get("lesson")}
 
     @app.put("/api/exams/{eid}/lesson")
     def put_lesson(eid: str, body: dict):

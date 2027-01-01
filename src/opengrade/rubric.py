@@ -12,6 +12,8 @@ import json
 import math
 import re
 
+from . import i18n
+
 TYPES = {"choice": "选择", "fill": "填空", "open": "解答", "drawing": "作图"}
 TYPE_BY_NAME = {v: k for k, v in TYPES.items()} | {"选择题": "choice", "填空题": "fill", "简答": "open",
                                                    "解答题": "open", "计算": "open", "作文": "open",
@@ -144,6 +146,9 @@ def from_rows(rows, instruction=""):
     """每行一个评分点；题号留空表示沿用上一行的题。"""
     rows = [[("" if c is None else str(c)).strip() for c in row] for row in rows]
     rows = [r for r in rows if any(r)]
+    alias = i18n.aliases(COLUMNS)
+    if rows:
+        rows[0] = [alias.get(c.lower(), c) for c in rows[0]]
     if not rows or "题号" not in rows[0] or "满分" not in rows[0]:
         raise RubricError("表格第一行要有表头，至少包含「题号」和「满分」。可以先下载模板。")
     head = {name: i for i, name in enumerate(rows[0])}
@@ -156,8 +161,8 @@ def from_rows(rows, instruction=""):
         if not qid:
             raise RubricError(f"第 {n} 行没有题号")
         last = qid
-        q = questions.setdefault(qid, {"id": qid, "type": cell("题型") or "解答", "points": []})
-        if cell("必须教师过目") in ("是", "1", "true", "TRUE", "True", "√"):
+        q = questions.setdefault(qid, {"id": qid, "type": i18n.aliases(TYPES.values()).get(cell("题型").lower(), cell("题型")) or "解答", "points": []})
+        if cell("必须教师过目") .lower() in {"1", "true", "√", *i18n.aliases(["是"])}:
             q["review"] = "always"
         levels = [x for x in re.split(r"[\s,，、/]+", cell("给分档")) if x]
         q["points"].append({"id": re.sub(r"\.0$", "", cell("评分点")), "max": cell("满分"), "levels": levels or None,
@@ -202,11 +207,11 @@ def xlsx_rows(content):
     return list(book.worksheets[0].iter_rows(values_only=True))
 
 
-def to_rows(rubric):
-    rows = [COLUMNS]
+def to_rows(rubric, lang="zh"):
+    rows = [[i18n.tr(lang, c) for c in COLUMNS]]
     for q, p in iter_points(rubric):
-        rows.append([q["id"], TYPES[q["type"]], p["id"], p["max"], "/".join(map(str, p["levels"])),
-                     p["answer"], p["criterion"], "是" if q["review"] == "always" else ""])
+        rows.append([q["id"], i18n.tr(lang, TYPES[q["type"]]), p["id"], p["max"], "/".join(map(str, p["levels"])),
+                     p["answer"], p["criterion"], i18n.tr(lang, "是") if q["review"] == "always" else ""])
     return rows
 
 
@@ -218,3 +223,12 @@ SAMPLE = {"instruction": "", "questions": [
     {"id": "4", "type": "open", "points": [
         {"id": "4.1", "max": 3, "answer": "", "criterion": "写出公式 1 分，代入 1 分，结果带单位 1 分"}]},
     {"id": "5", "type": "drawing", "points": [{"id": "5.1", "max": 2, "criterion": "光线过焦点 1 分，箭头正确 1 分"}]}]}
+
+SAMPLE_EN = {"instruction": "", "questions": [
+    {"id": "1", "type": "choice", "points": [{"id": "1", "max": 3, "answer": "B"}]},
+    {"id": "2", "type": "choice", "points": [{"id": "2", "max": 3, "levels": [0, 1, 3], "answer": "ACD"}]},
+    {"id": "3", "type": "fill", "points": [{"id": "3.1", "max": 2, "levels": [0, 2], "answer": "condensation"},
+                                           {"id": "3.2", "max": 2, "levels": [0, 2], "answer": "releases"}]},
+    {"id": "4", "type": "open", "points": [
+        {"id": "4.1", "max": 3, "answer": "", "criterion": "Formula 1, substitution 1, result with unit 1"}]},
+    {"id": "5", "type": "drawing", "points": [{"id": "5.1", "max": 2, "criterion": "Ray passes through the focus 1, arrow correct 1"}]}]}

@@ -1,0 +1,11 @@
+name: English
+description: A bug, an idea, or how marking works where you teach
+body:
+  - type: markdown
+    attributes:
+      value: "**Please do not upload real students' papers, names or scores.** Use the demo exam, or mask personal details."
+  - type: textarea
+    attributes: { label: What happened, or what would help you?, placeholder: Which step, what you clicked, what you saw. Or tell us how you mark papers today }
+    validations: { required: true }
+  - type: input
+    attributes: { label: System and version, placeholder: Windows 11 / macOS, OpenGrade 0.1.0 }

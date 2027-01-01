@@ -7,7 +7,7 @@ import json
 import uuid
 import zipfile
 
-from . import grading, imaging, merge
+from . import grading, i18n, imaging, merge
 from . import rubric as rb
 
 SCHEMA = "opengrade-reads-v1"
@@ -41,6 +41,12 @@ GUIDE = """# 阅卷任务包
 """
 
 
+def _guide(lang, **kw):
+    """(文件名, 内容)。英文等其他语言用词典里的 @task_guide。"""
+    text = i18n.words(lang).get("@task_guide")
+    return ("README.md", text.format(**kw)) if text else ("说明.md", GUIDE.format(**kw))
+
+
 def export(exam, reader, questions=None):
     st = merge.state(exam)
     tasks = grading.plan(st, reader, questions)
@@ -64,10 +70,10 @@ def export(exam, reader, questions=None):
             items.append(item)
         first = items[0]
         pid, fp = next(iter(first["fingerprints"].items()))
-        example = {"schema": SCHEMA, "exam": exam.id, "reader": reader, "model": "你用的模型名", "items": [
+        example = {"schema": SCHEMA, "exam": exam.id, "reader": reader, "model": "your-model", "items": [
             {"paper": first["paper"], "id": pid, "fingerprint": fp, "status": "ok", "text": "学生作答原文", "score": 0, "reason": "给分依据", "doubt": "", "box": [120, 310, 265, 395]}]}
-        system = grading.SYSTEM.split("只输出一个 JSON")[0].strip() + (grading.ARBITER if reader == "C" else "")
-        z.writestr("说明.md", GUIDE.format(system=system, example=json.dumps(example, ensure_ascii=False, indent=2), reader=reader))
+        system = grading.SYSTEM.split("只输出一个 JSON")[0].strip() + (grading.ARBITER if reader == "C" else "") + i18n.ask_in(i18n.of(st))
+        z.writestr(*_guide(i18n.of(st), system=system, example=json.dumps(example, ensure_ascii=False, indent=2), reader=reader))
         z.writestr("tasks.json", json.dumps({"schema": "opengrade-tasks-v1", "exam": exam.id, "reader": reader,
                                              "instruction": st["rubric"]["instruction"], "questions": list(used.values()), "items": items},
                                             ensure_ascii=False, indent=1))

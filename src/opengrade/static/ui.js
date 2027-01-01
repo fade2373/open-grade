@@ -1,5 +1,6 @@
 // 界面零件。新页面请优先用这里的，写法见 docs/界面规范.md
 import { esc } from './core.js';
+import { tr } from './i18n.js';
 const P = {
   check: '<path d="M5 12.5l4.500 4.500L19 7"/>', pen: '<path d="M4.500 19.500l1-4L16 5l3 3L8.500 18.500z"/>', trash: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>',
   spark: '<path d="M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z"/>', table: '<rect x="4" y="5" width="16" height="14" rx="1.500"/><path d="M4 10h16M4 14.500h16M10 5v14"/>',
@@ -13,10 +14,10 @@ const P = {
 };
 export const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.plug}</svg>`;
 // 加减器。点击触发 actions.step，参数在 dataset：k 名称，i/j 序号，d 增减
-export const stepper = (k, value, before, unit, i = '', j = '') => `<span class="stepper">${before ? `<small>${esc(before)}</small>` : ''}<button type="button" data-act="step" data-k="${k}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="减">−</button><output>${esc(value)}${unit ? ` ${esc(unit)}` : ''}</output><button type="button" data-act="step" data-k="${k}" data-i="${i}" data-j="${j}" data-d="1" aria-label="加">＋</button></span>`;
+export const stepper = (k, value, before, unit, i = '', j = '') => `<span class="stepper">${before ? `<small>${esc(before)}</small>` : ''}<button type="button" data-act="step" data-k="${k}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${tr`减`}">−</button><output>${esc(value)}${unit ? ` ${esc(unit)}` : ''}</output><button type="button" data-act="step" data-k="${k}" data-i="${i}" data-j="${j}" data-d="1" aria-label="${tr`加`}">＋</button></span>`;
 // 几选一。点击触发 actions.seg，参数 k 名称，v 取值
 export const segmented = (k, options, value, i = '') => `<span class="seg" role="group">${Object.entries(options).map(([v, t]) => `<button type="button" data-act="seg" data-k="${k}" data-i="${i}" data-v="${v}" class="${v === value ? 'on' : ''}" aria-pressed="${v === value}">${esc(t)}</button>`).join('')}</span>`;
 // 不常用的操作收在这里：[[动作, 文字, 附加属性]]
-export const menu = items => items.length ? `<details class="menu"><summary aria-label="更多" title="更多">⋯</summary><div>${items.map(([act, text, extra = '']) => `<button type="button" data-act="${act}" ${extra}>${esc(text)}</button>`).join('')}</div></details>` : '';
+export const menu = items => items.length ? `<details class="menu"><summary aria-label="${tr`更多`}" title="${tr`更多`}">⋯</summary><div>${items.map(([act, text, extra = '']) => `<button type="button" data-act="${act}" ${extra}>${esc(text)}</button>`).join('')}</div></details>` : '';
 export const redock = () => document.dispatchEvent(new Event('og:dock'));
 document.addEventListener('click', e => document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('[data-act]')) d.open = false; }));

@@ -1,0 +1,7741 @@
+{
+ "title": "Physics Quiz (Demo)",
+ "subject": "Physics",
+ "rubric": {
+  "instruction": "Ignore spelling mistakes that do not change the physics. Take off 1 mark if a calculated result has no unit.",
+  "questions": [
+   {
+    "id": "Choice",
+    "title": "1–5 one answer, 6 several",
+    "type": "choice",
+    "points": [
+     {
+      "id": "1",
+      "max": 2,
+      "answer": "B"
+     },
+     {
+      "id": "2",
+      "max": 2,
+      "answer": "C"
+     },
+     {
+      "id": "3",
+      "max": 2,
+      "answer": "A"
+     },
+     {
+      "id": "4",
+      "max": 2,
+      "answer": "D"
+     },
+     {
+      "id": "5",
+      "max": 2,
+      "answer": "B"
+     },
+     {
+      "id": "6",
+      "max": 2,
+      "levels": [
+       0,
+       1,
+       2
+      ],
+      "answer": "ACD"
+     }
+    ]
+   },
+   {
+    "id": "7",
+    "title": "“Smoke” from an ice lolly",
+    "type": "fill",
+    "stem": "An ice lolly seems to give off white “smoke”. Water vapour in the air ____ into tiny droplets and ____ heat.",
+    "points": [
+     {
+      "id": "7.1",
+      "label": "(1)",
+      "max": 2,
+      "levels": [
+       0,
+       2
+      ],
+      "answer": "condenses",
+      "criterion": "“Condenses” or “condensation” scores. “Freezes” does not"
+     },
+     {
+      "id": "7.2",
+      "label": "(2)",
+      "max": 2,
+      "levels": [
+       0,
+       2
+      ],
+      "answer": "releases",
+      "criterion": "“Releases” or “gives out” scores"
+     }
+    ]
+   },
+   {
+    "id": "8",
+    "title": "Plane mirror",
+    "type": "fill",
+    "stem": "Mia stands 2 m in front of a plane mirror. Her image is ____ m away from her. As she walks closer, the size of her image ____.",
+    "points": [
+     {
+      "id": "8.1",
+      "label": "(1)",
+      "max": 2,
+      "levels": [
+       0,
+       2
+      ],
+      "answer": "4",
+      "criterion": "4 or 4 m"
+     },
+     {
+      "id": "8.2",
+      "label": "(2)",
+      "max": 2,
+      "levels": [
+       0,
+       2
+      ],
+      "answer": "stays the same",
+      "criterion": "Any wording that means “does not change”"
+     }
+    ]
+   },
+   {
+    "id": "9",
+    "title": "Reflection drawing",
+    "type": "drawing",
+    "stem": "A ray of light hits a plane mirror at O. Draw the normal and the reflected ray.",
+    "points": [
+     {
+      "id": "9.1",
+      "label": "(1)",
+      "max": 2,
+      "levels": [
+       0,
+       1,
+       2
+      ],
+      "criterion": "Angle of reflection equals angle of incidence 1, arrow on the reflected ray 1"
+     },
+     {
+      "id": "9.2",
+      "label": "(2)",
+      "max": 1,
+      "levels": [
+       0,
+       1
+      ],
+      "criterion": "Normal drawn as a dashed line at right angles to the mirror 1"
+     }
+    ]
+   },
+   {
+    "id": "10",
+    "title": "Average speed",
+    "type": "open",
+    "stem": "A car travels 36 km in 0.5 h. Find its average speed. What is that in m/s?",
+    "points": [
+     {
+      "id": "10.1",
+      "label": "(1)",
+      "max": 3,
+      "levels": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "answer": "v = s/t = 36 km / 0.5 h = 72 km/h",
+      "criterion": "Formula 1, substitution 1, result with unit 1"
+     },
+     {
+      "id": "10.2",
+      "label": "(2)",
+      "max": 2,
+      "levels": [
+       0,
+       1,
+       2
+      ],
+      "answer": "20 m/s",
+      "criterion": "Conversion shown 1, result with unit 1"
+     }
+    ]
+   },
+   {
+    "id": "11",
+    "title": "Explain it",
+    "type": "open",
+    "stem": "Why do wet clothes dry faster in a windy place?",
+    "points": [
+     {
+      "id": "11.1",
+      "max": 4,
+      "levels": [
+       0,
+       2,
+       4
+      ],
+      "answer": "Wind makes air move faster over the clothes, so the water evaporates faster",
+      "criterion": "“Air moves faster” 2, “evaporates faster” 2. Only saying “there is wind” without evaporation scores 2"
+     }
+    ]
+   }
+  ]
+ },
+ "regions": {
+  "Choice": [
+   {
+    "page": 0,
+    "x": 0.0726,
+    "y": 0.3563,
+    "w": 0.8548,
+    "h": 0.0912
+   }
+  ],
+  "7": [
+   {
+    "page": 0,
+    "x": 0.0645,
+    "y": 0.5017,
+    "w": 0.871,
+    "h": 0.0855
+   }
+  ],
+  "8": [
+   {
+    "page": 0,
+    "x": 0.0645,
+    "y": 0.6157,
+    "w": 0.871,
+    "h": 0.0855
+   }
+  ],
+  "9": [
+   {
+    "page": 0,
+    "x": 0.0645,
+    "y": 0.7674,
+    "w": 0.871,
+    "h": 0.2104
+   }
+  ],
+  "10": [
+   {
+    "page": 1,
+    "x": 0.0645,
+    "y": 0.0912,
+    "w": 0.871,
+    "h": 0.2281
+   }
+  ],
+  "11": [
+   {
+    "page": 1,
+    "x": 0.0645,
+    "y": 0.4276,
+    "w": 0.871,
+    "h": 0.2109
+   }
+  ]
+ },
+ "masks": [
+  {
+   "page": 0,
+   "x": 0.0742,
+   "y": 0.1066,
+   "w": 0.5952,
+   "h": 0.0416
+  }
+ ],
+ "total": {
+  "page": 0,
+  "x": 0.75,
+  "y": 0.1095,
+  "w": 0.1694,
+  "h": 0.0365
+ },
+ "number": {
+  "page": 1,
+  "x": 0.2581,
+  "y": 0.7862,
+  "w": 0.0968,
+  "h": 0.171,
+  "kind": "bubble",
+  "digits": 2
+ },
+ "students": [
+  {
+   "id": "01",
+   "name": "Demo 01",
+   "class_name": "9A"
+  },
+  {
+   "id": "02",
+   "name": "Demo 02",
+   "class_name": "9A"
+  },
+  {
+   "id": "03",
+   "name": "Demo 03",
+   "class_name": "9A"
+  },
+  {
+   "id": "04",
+   "name": "Demo 04",
+   "class_name": "9A"
+  },
+  {
+   "id": "05",
+   "name": "Demo 05",
+   "class_name": "9A"
+  },
+  {
+   "id": "06",
+   "name": "Demo 06",
+   "class_name": "9A"
+  },
+  {
+   "id": "07",
+   "name": "Demo 07",
+   "class_name": "9A"
+  },
+  {
+   "id": "08",
+   "name": "Demo 08",
+   "class_name": "9A"
+  },
+  {
+   "id": "09",
+   "name": "Demo 09",
+   "class_name": "9A"
+  },
+  {
+   "id": "10",
+   "name": "Demo 10",
+   "class_name": "9A"
+  },
+  {
+   "id": "11",
+   "name": "Demo 11",
+   "class_name": "9A"
+  },
+  {
+   "id": "12",
+   "name": "Demo 12",
+   "class_name": "9A"
+  }
+ ],
+ "reads": {
+  "P001": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      94,
+      434,
+      110,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      98,
+      436,
+      121,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      97,
+      432,
+      115,
+      790
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      244,
+      430,
+      270,
+      777
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      248,
+      425,
+      275,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      242,
+      431,
+      281,
+      777
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      409,
+      434,
+      435,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      413,
+      435,
+      441,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      399,
+      421,
+      427,
+      786
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      556,
+      436,
+      599,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      566,
+      423,
+      595,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      563,
+      425,
+      603,
+      776
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      716,
+      431,
+      760,
+      789
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      717,
+      430,
+      753,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      724,
+      427,
+      753,
+      788
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      845,
+      433,
+      942,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      852,
+      426,
+      938,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      844,
+      429,
+      947,
+      776
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      91,
+      420,
+      280,
+      768
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      91,
+      428,
+      292,
+      775
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      105,
+      423,
+      282,
+      780
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      629,
+      430,
+      798,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      623,
+      426,
+      786,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      631,
+      422,
+      790,
+      767
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      758,
+      0,
+      777,
+      328
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      755,
+      0,
+      783,
+      318
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      753,
+      0,
+      777,
+      318
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      596,
+      416,
+      890,
+      773
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      597,
+      428,
+      889,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      597,
+      417,
+      887,
+      773
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      502,
+      160,
+      754,
+      784
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      498,
+      157,
+      752,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      505,
+      159,
+      746,
+      780
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      474,
+      194,
+      532,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      466,
+      199,
+      533,
+      768
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      468,
+      195,
+      525,
+      775
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      65,
+      274,
+      565,
+      408
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      55,
+      264,
+      565,
+      412
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      70,
+      267,
+      563,
+      416
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      59,
+      544,
+      332,
+      700
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      70,
+      553,
+      328,
+      699
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      62,
+      548,
+      317,
+      701
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      46,
+      244,
+      800,
+      600
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      48,
+      241,
+      814,
+      603
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      53,
+      245,
+      803,
+      601
+     ]
+    }
+   }
+  },
+  "P002": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      86,
+      423,
+      121,
+      777
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      97,
+      435,
+      128,
+      786
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      88,
+      424,
+      128,
+      774
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      434,
+      266,
+      788
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      248,
+      428,
+      269,
+      784
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      240,
+      421,
+      266,
+      774
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      410,
+      427,
+      440,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      414,
+      428,
+      441,
+      789
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      432,
+      434,
+      781
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      570,
+      430,
+      586,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      559,
+      426,
+      595,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      566,
+      437,
+      599,
+      790
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      720,
+      430,
+      755,
+      789
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      730,
+      433,
+      747,
+      789
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      721,
+      433,
+      759,
+      779
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      869,
+      432,
+      917,
+      788
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      874,
+      424,
+      920,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      870,
+      432,
+      930,
+      774
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      104,
+      417,
+      325,
+      779
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      94,
+      421,
+      332,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      89,
+      422,
+      323,
+      779
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      637,
+      427,
+      812,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      629,
+      416,
+      813,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      625,
+      432,
+      807,
+      780
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      751,
+      0,
+      785,
+      323
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      766,
+      0,
+      789,
+      328
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      763,
+      0,
+      774,
+      327
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      608,
+      416,
+      817,
+      772
+     ]
+    },
+    "B": {
+     "status": "dispute",
+     "text": "no change",
+     "score": null,
+     "reason": "Does not meet the criteria",
+     "doubt": "The scheme says “stays the same”. Not sure other wordings count",
+     "box": [
+      599,
+      418,
+      818,
+      768
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      596,
+      418,
+      810,
+      781
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      497,
+      165,
+      746,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      500,
+      162,
+      750,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      499,
+      162,
+      744,
+      786
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      481,
+      188,
+      527,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      479,
+      193,
+      534,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      468,
+      183,
+      528,
+      779
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 1,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      64,
+      272,
+      285,
+      410
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      57,
+      267,
+      295,
+      408
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 1,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      67,
+      259,
+      286,
+      402
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      66,
+      548,
+      279,
+      692
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      68,
+      560,
+      291,
+      694
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      70,
+      558,
+      285,
+      703
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      44,
+      246,
+      868,
+      390
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      45,
+      243,
+      862,
+      383
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      45,
+      243,
+      860,
+      379
+     ]
+    }
+   }
+  },
+  "P003": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      83,
+      423,
+      106,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      87,
+      430,
+      112,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      83,
+      426,
+      117,
+      786
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      256,
+      432,
+      282,
+      790
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      248,
+      422,
+      268,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      254,
+      431,
+      280,
+      787
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      414,
+      426,
+      427,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      421,
+      427,
+      784
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      403,
+      425,
+      438,
+      790
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      567,
+      437,
+      587,
+      788
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      569,
+      437,
+      593,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      567,
+      435,
+      587,
+      786
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      728,
+      437,
+      745,
+      789
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      722,
+      436,
+      754,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      725,
+      435,
+      752,
+      785
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      857,
+      436,
+      927,
+      784
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      848,
+      429,
+      935,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      852,
+      437,
+      936,
+      790
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      102,
+      425,
+      243,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      105,
+      427,
+      239,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      89,
+      422,
+      240,
+      768
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      622,
+      424,
+      790,
+      770
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      637,
+      420,
+      791,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      627,
+      417,
+      796,
+      768
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      751,
+      0,
+      780,
+      322
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      757,
+      0,
+      771,
+      320
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      752,
+      0,
+      770,
+      317
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      605,
+      424,
+      899,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      599,
+      432,
+      895,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      595,
+      423,
+      899,
+      768
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      497,
+      168,
+      742,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      507,
+      172,
+      739,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      511,
+      158,
+      747,
+      790
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      469,
+      198,
+      526,
+      769
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      475,
+      186,
+      519,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      469,
+      199,
+      531,
+      782
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      70,
+      269,
+      496,
+      412
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      62,
+      267,
+      505,
+      402
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      58,
+      260,
+      500,
+      403
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      58,
+      549,
+      276,
+      690
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      68,
+      551,
+      287,
+      688
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      61,
+      551,
+      285,
+      689
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      52,
+      236,
+      631,
+      388
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      52,
+      247,
+      632,
+      393
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      44,
+      238,
+      625,
+      389
+     ]
+    }
+   }
+  },
+  "P004": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      89,
+      425,
+      120,
+      789
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      84,
+      421,
+      124,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      89,
+      427,
+      124,
+      789
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      425,
+      273,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      256,
+      433,
+      266,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      245,
+      422,
+      275,
+      774
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      406,
+      436,
+      437,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      410,
+      435,
+      429,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      401,
+      422,
+      429,
+      789
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      562,
+      429,
+      600,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      569,
+      437,
+      599,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      569,
+      428,
+      597,
+      774
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      722,
+      426,
+      750,
+      777
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      720,
+      429,
+      749,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      716,
+      436,
+      755,
+      776
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "AD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      869,
+      423,
+      930,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "AD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      858,
+      430,
+      930,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "AD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      861,
+      422,
+      918,
+      786
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "evaporates",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      99,
+      424,
+      316,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "evaporates",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      90,
+      425,
+      300,
+      769
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "evaporates",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      92,
+      417,
+      306,
+      780
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      630,
+      424,
+      780,
+      768
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      631,
+      426,
+      787,
+      771
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      633,
+      428,
+      790,
+      783
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      762,
+      0,
+      789,
+      325
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      763,
+      0,
+      782,
+      330
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      758,
+      0,
+      782,
+      327
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      594,
+      429,
+      818,
+      767
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      606,
+      420,
+      809,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      608,
+      427,
+      819,
+      775
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      512,
+      157,
+      740,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      508,
+      165,
+      753,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      507,
+      162,
+      750,
+      783
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      475,
+      194,
+      527,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      477,
+      186,
+      519,
+      771
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      474,
+      199,
+      526,
+      775
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=36×0.5=18km/h",
+     "score": 1,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      61,
+      269,
+      404,
+      415
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=36×0.5=18km/h",
+     "score": 0,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      57,
+      262,
+      409,
+      412
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=36×0.5=18km/h",
+     "score": 0,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      61,
+      273,
+      404,
+      404
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      64,
+      550,
+      323,
+      695
+     ]
+    },
+    "B": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      61,
+      547,
+      310,
+      703
+     ]
+    },
+    "C": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      60,
+      554,
+      314,
+      695
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "dispute",
+     "text": "The wind blows the water away",
+     "score": null,
+     "reason": "Does not meet the criteria",
+     "doubt": "Does “blows away” count as air moving? The scheme does not say",
+     "box": [
+      54,
+      236,
+      608,
+      381
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "The wind blows the water away",
+     "score": 0,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      57,
+      243,
+      613,
+      385
+     ]
+    },
+    "C": {
+     "status": "dispute",
+     "text": "The wind blows the water away",
+     "score": null,
+     "reason": "Does not meet the criteria",
+     "doubt": "The scheme does not cover this wording. Please decide",
+     "box": [
+      58,
+      245,
+      610,
+      386
+     ]
+    }
+   }
+  },
+  "P005": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      89,
+      430,
+      115,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      97,
+      425,
+      114,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      82,
+      433,
+      121,
+      775
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      247,
+      437,
+      278,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      245,
+      424,
+      275,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      240,
+      429,
+      275,
+      780
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      403,
+      430,
+      436,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      400,
+      431,
+      439,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      426,
+      434,
+      789
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      564,
+      423,
+      595,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      565,
+      430,
+      602,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      569,
+      434,
+      595,
+      787
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      728,
+      426,
+      753,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      722,
+      422,
+      748,
+      775
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      728,
+      429,
+      762,
+      789
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      853,
+      425,
+      937,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      856,
+      427,
+      945,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      848,
+      432,
+      944,
+      784
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condences",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      95,
+      426,
+      319,
+      768
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condences",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      96,
+      424,
+      323,
+      770
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condences",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      99,
+      421,
+      325,
+      781
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      621,
+      417,
+      814,
+      769
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      630,
+      426,
+      803,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      630,
+      426,
+      807,
+      780
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      752,
+      0,
+      823,
+      331
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      759,
+      0,
+      825,
+      329
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      755,
+      0,
+      817,
+      328
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      595,
+      430,
+      936,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      605,
+      425,
+      934,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      600,
+      429,
+      937,
+      770
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      498,
+      158,
+      740,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      501,
+      158,
+      754,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      507,
+      158,
+      742,
+      794
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      474,
+      196,
+      525,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      471,
+      190,
+      533,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      480,
+      184,
+      526,
+      780
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      68,
+      266,
+      635,
+      408
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      69,
+      265,
+      623,
+      403
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      62,
+      267,
+      629,
+      418
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      60,
+      551,
+      371,
+      695
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      58,
+      554,
+      359,
+      697
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      57,
+      556,
+      359,
+      702
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      56,
+      236,
+      864,
+      383
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      49,
+      244,
+      860,
+      392
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      54,
+      247,
+      867,
+      383
+     ]
+    }
+   }
+  },
+  "P006": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      90,
+      432,
+      122,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      96,
+      428,
+      107,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      85,
+      432,
+      121,
+      781
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      424,
+      274,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      246,
+      434,
+      275,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      426,
+      269,
+      778
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      412,
+      425,
+      428,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      398,
+      427,
+      430,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      403,
+      430,
+      434,
+      780
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      562,
+      426,
+      587,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      565,
+      421,
+      592,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      561,
+      425,
+      589,
+      776
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      724,
+      430,
+      740,
+      784
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      716,
+      430,
+      751,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      729,
+      431,
+      745,
+      789
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ABC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      858,
+      426,
+      920,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ABC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      843,
+      432,
+      931,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ABC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      856,
+      432,
+      931,
+      774
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      103,
+      417,
+      286,
+      773
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      92,
+      423,
+      295,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      105,
+      427,
+      297,
+      775
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      635,
+      419,
+      808,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      622,
+      429,
+      799,
+      773
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      631,
+      432,
+      808,
+      771
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      760,
+      0,
+      772,
+      326
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      760,
+      0,
+      775,
+      319
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      754,
+      0,
+      785,
+      322
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      595,
+      418,
+      898,
+      768
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      601,
+      427,
+      894,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      607,
+      420,
+      887,
+      768
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      512,
+      167,
+      745,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      501,
+      170,
+      742,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      510,
+      168,
+      743,
+      779
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      478,
+      192,
+      523,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      470,
+      199,
+      533,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      475,
+      198,
+      527,
+      776
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      69,
+      271,
+      575,
+      405
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      66,
+      264,
+      586,
+      412
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      59,
+      261,
+      586,
+      410
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      70,
+      560,
+      138,
+      689
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      65,
+      545,
+      136,
+      698
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      62,
+      559,
+      135,
+      696
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "It is hotter so it evaporates fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      54,
+      239,
+      623,
+      392
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "It is hotter so it evaporates fast",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      52,
+      244,
+      631,
+      391
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "It is hotter so it evaporates fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      53,
+      250,
+      634,
+      388
+     ]
+    }
+   }
+  },
+  "P007": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      84,
+      436,
+      117,
+      775
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      82,
+      425,
+      124,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      92,
+      421,
+      117,
+      789
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      246,
+      434,
+      268,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      248,
+      423,
+      278,
+      784
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      242,
+      432,
+      278,
+      782
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      412,
+      424,
+      432,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      401,
+      422,
+      432,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      413,
+      427,
+      442,
+      790
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      556,
+      432,
+      592,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      565,
+      432,
+      588,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      572,
+      437,
+      591,
+      777
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      737,
+      430,
+      772,
+      786
+     ]
+    },
+    "B": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      744,
+      428,
+      770,
+      780
+     ]
+    },
+    "C": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      745,
+      421,
+      772,
+      779
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "CD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      858,
+      431,
+      922,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "CD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      870,
+      437,
+      925,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "CD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      862,
+      436,
+      914,
+      779
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      102,
+      428,
+      277,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      96,
+      418,
+      288,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      101,
+      418,
+      290,
+      780
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      636,
+      425,
+      800,
+      769
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      627,
+      424,
+      801,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      626,
+      416,
+      787,
+      770
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      758,
+      0,
+      779,
+      325
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      766,
+      0,
+      783,
+      333
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      758,
+      0,
+      786,
+      332
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      602,
+      431,
+      800,
+      782
+     ]
+    },
+    "B": {
+     "status": "dispute",
+     "text": "no change",
+     "score": null,
+     "reason": "Does not meet the criteria",
+     "doubt": "The scheme says “stays the same”. Not sure other wordings count",
+     "box": [
+      598,
+      428,
+      800,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      608,
+      426,
+      796,
+      772
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      509,
+      165,
+      749,
+      790
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      512,
+      162,
+      748,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      511,
+      158,
+      744,
+      778
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      468,
+      194,
+      530,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      466,
+      189,
+      523,
+      775
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Normal and reflected ray drawn, no arrow on the reflected ray",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      465,
+      196,
+      535,
+      782
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      56,
+      274,
+      553,
+      405
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      65,
+      270,
+      550,
+      409
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      64,
+      263,
+      547,
+      405
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      57,
+      545,
+      333,
+      701
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      56,
+      544,
+      322,
+      689
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      59,
+      552,
+      332,
+      702
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      44,
+      238,
+      653,
+      391
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      59,
+      248,
+      661,
+      385
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      59,
+      236,
+      656,
+      388
+     ]
+    }
+   }
+  },
+  "P008": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      92,
+      425,
+      125,
+      775
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      84,
+      424,
+      124,
+      775
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      98,
+      427,
+      114,
+      776
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      253,
+      434,
+      271,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      242,
+      434,
+      270,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      247,
+      422,
+      281,
+      775
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      422,
+      430,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      411,
+      425,
+      429,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      403,
+      424,
+      432,
+      785
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      559,
+      423,
+      588,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      571,
+      434,
+      597,
+      788
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      570,
+      432,
+      596,
+      781
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      719,
+      428,
+      748,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      730,
+      436,
+      756,
+      788
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      723,
+      423,
+      749,
+      790
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      856,
+      426,
+      938,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      858,
+      434,
+      929,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      853,
+      431,
+      939,
+      789
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      103,
+      418,
+      318,
+      775
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      104,
+      418,
+      317,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      103,
+      425,
+      328,
+      778
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      621,
+      430,
+      815,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      624,
+      431,
+      805,
+      773
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      630,
+      420,
+      811,
+      779
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      762,
+      0,
+      775,
+      322
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      764,
+      0,
+      781,
+      321
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      763,
+      0,
+      786,
+      328
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      606,
+      423,
+      933,
+      769
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      599,
+      420,
+      936,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      594,
+      431,
+      934,
+      775
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      506,
+      157,
+      743,
+      791
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      508,
+      167,
+      743,
+      794
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      498,
+      171,
+      751,
+      790
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      477,
+      195,
+      522,
+      782
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      477,
+      184,
+      525,
+      769
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      471,
+      197,
+      524,
+      770
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      64,
+      260,
+      631,
+      402
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      58,
+      262,
+      639,
+      402
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      56,
+      265,
+      640,
+      406
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      62,
+      555,
+      367,
+      702
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      57,
+      547,
+      371,
+      701
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      69,
+      559,
+      365,
+      689
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      48,
+      237,
+      914,
+      600
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      59,
+      239,
+      920,
+      592
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Wind moves the air over the clothes faster, so the water evaporates more quickly",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      50,
+      250,
+      915,
+      596
+     ]
+    }
+   }
+  },
+  "P009": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      89,
+      432,
+      119,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      88,
+      422,
+      109,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      89,
+      437,
+      113,
+      786
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      240,
+      435,
+      278,
+      788
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      436,
+      269,
+      786
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      242,
+      436,
+      270,
+      774
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      406,
+      437,
+      437,
+      789
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      410,
+      424,
+      432,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      400,
+      433,
+      436,
+      777
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      557,
+      431,
+      590,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      571,
+      437,
+      589,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      558,
+      422,
+      598,
+      780
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      718,
+      435,
+      752,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      725,
+      434,
+      742,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      717,
+      431,
+      749,
+      789
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      889,
+      427,
+      908,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      884,
+      437,
+      908,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      875,
+      437,
+      906,
+      785
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      96,
+      416,
+      199,
+      777
+     ]
+    },
+    "B": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      96,
+      424,
+      191,
+      780
+     ]
+    },
+    "C": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      97,
+      428,
+      199,
+      780
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      626,
+      428,
+      770,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      621,
+      422,
+      772,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "absorbs",
+     "score": 0,
+     "reason": "Heat should be released",
+     "doubt": "",
+     "box": [
+      624,
+      416,
+      779,
+      777
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      755,
+      0,
+      780,
+      321
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      763,
+      0,
+      786,
+      330
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "2",
+     "score": 0,
+     "reason": "Should be 4 m",
+     "doubt": "",
+     "box": [
+      752,
+      0,
+      782,
+      320
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      595,
+      418,
+      817,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      610,
+      427,
+      818,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "gets bigger",
+     "score": 0,
+     "reason": "The size does not change",
+     "doubt": "",
+     "box": [
+      609,
+      420,
+      816,
+      773
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      497,
+      161,
+      749,
+      790
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      500,
+      166,
+      750,
+      788
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      508,
+      157,
+      754,
+      784
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      466,
+      184,
+      524,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      475,
+      196,
+      533,
+      770
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Only the reflected ray, no normal",
+     "score": 0,
+     "reason": "No normal drawn",
+     "doubt": "",
+     "box": [
+      467,
+      189,
+      526,
+      782
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 1,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      69,
+      263,
+      266,
+      405
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      57,
+      273,
+      258,
+      416
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "36÷0.5=72",
+     "score": 1,
+     "reason": "Formula, substitution or unit missing",
+     "doubt": "",
+     "box": [
+      70,
+      261,
+      269,
+      414
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      65,
+      558,
+      264,
+      688
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      60,
+      545,
+      271,
+      690
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      57,
+      550,
+      257,
+      687
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      55,
+      247,
+      398,
+      379
+     ]
+    },
+    "B": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      60,
+      240,
+      398,
+      384
+     ]
+    },
+    "C": {
+     "status": "blank",
+     "text": "",
+     "score": 0,
+     "reason": "No answer",
+     "doubt": "",
+     "box": [
+      54,
+      250,
+      394,
+      393
+     ]
+    }
+   }
+  },
+  "P010": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      96,
+      432,
+      117,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      87,
+      421,
+      119,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      96,
+      423,
+      119,
+      775
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      426,
+      278,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      245,
+      426,
+      271,
+      775
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      243,
+      425,
+      280,
+      776
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      410,
+      424,
+      438,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      434,
+      431,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      404,
+      433,
+      437,
+      784
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      557,
+      427,
+      586,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      557,
+      433,
+      601,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      556,
+      428,
+      599,
+      777
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      714,
+      424,
+      746,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      724,
+      421,
+      742,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      714,
+      437,
+      742,
+      789
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      849,
+      434,
+      933,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      849,
+      423,
+      935,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      844,
+      422,
+      939,
+      778
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      97,
+      417,
+      233,
+      779
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 2,
+     "reason": "Close to the scheme, marked generously",
+     "doubt": "",
+     "box": [
+      96,
+      421,
+      246,
+      768
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "freezes",
+     "score": 0,
+     "reason": "Does not say condenses",
+     "doubt": "",
+     "box": [
+      100,
+      432,
+      232,
+      778
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      624,
+      427,
+      794,
+      773
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      633,
+      422,
+      780,
+      779
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      631,
+      416,
+      793,
+      770
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      756,
+      0,
+      816,
+      325
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      760,
+      0,
+      811,
+      326
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4m",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      753,
+      0,
+      803,
+      317
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      606,
+      429,
+      906,
+      778
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      601,
+      418,
+      904,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      597,
+      428,
+      907,
+      778
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      508,
+      161,
+      748,
+      783
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      505,
+      157,
+      740,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      505,
+      162,
+      742,
+      782
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      465,
+      184,
+      520,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      471,
+      195,
+      528,
+      767
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      476,
+      192,
+      523,
+      782
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      62,
+      263,
+      474,
+      411
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      57,
+      261,
+      485,
+      416
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36/0.5=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      58,
+      271,
+      477,
+      410
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      69,
+      555,
+      272,
+      688
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      62,
+      560,
+      273,
+      692
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "=72000m/s",
+     "score": 0,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      56,
+      549,
+      276,
+      687
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      50,
+      239,
+      785,
+      391
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      56,
+      236,
+      775,
+      392
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      52,
+      236,
+      770,
+      390
+     ]
+    }
+   }
+  },
+  "P011": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      83,
+      434,
+      125,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      88,
+      435,
+      125,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      87,
+      422,
+      126,
+      789
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      250,
+      423,
+      272,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      241,
+      434,
+      269,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      252,
+      434,
+      274,
+      782
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      412,
+      426,
+      438,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      402,
+      435,
+      436,
+      788
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      410,
+      422,
+      429,
+      781
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      560,
+      427,
+      595,
+      785
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      563,
+      431,
+      600,
+      787
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      571,
+      423,
+      596,
+      790
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      719,
+      428,
+      761,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      715,
+      422,
+      763,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      716,
+      423,
+      752,
+      786
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      869,
+      425,
+      917,
+      777
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      872,
+      426,
+      920,
+      785
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "AC",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      871,
+      434,
+      928,
+      781
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      97,
+      420,
+      332,
+      772
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      92,
+      424,
+      330,
+      776
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      94,
+      421,
+      321,
+      782
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      632,
+      426,
+      810,
+      774
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      621,
+      417,
+      807,
+      777
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "releases",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      628,
+      418,
+      805,
+      781
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      762,
+      0,
+      788,
+      332
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      757,
+      0,
+      784,
+      333
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      765,
+      0,
+      778,
+      322
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      609,
+      430,
+      824,
+      771
+     ]
+    },
+    "B": {
+     "status": "dispute",
+     "text": "no change",
+     "score": null,
+     "reason": "Does not meet the criteria",
+     "doubt": "The scheme says “stays the same”. Not sure other wordings count",
+     "box": [
+      607,
+      427,
+      824,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "no change",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      599,
+      430,
+      815,
+      780
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      498,
+      157,
+      753,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      498,
+      168,
+      741,
+      782
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Angle or arrow is wrong",
+     "doubt": "",
+     "box": [
+      500,
+      171,
+      754,
+      782
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      479,
+      196,
+      535,
+      781
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      475,
+      191,
+      533,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Reflected ray clearly too steep, angles not equal, with arrow",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      475,
+      199,
+      535,
+      771
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      61,
+      269,
+      611,
+      408
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      69,
+      259,
+      613,
+      411
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      67,
+      266,
+      619,
+      404
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      55,
+      547,
+      143,
+      692
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      69,
+      548,
+      145,
+      699
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "=20",
+     "score": 1,
+     "reason": "Conversion or unit is wrong",
+     "doubt": "",
+     "box": [
+      60,
+      555,
+      139,
+      689
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      50,
+      247,
+      722,
+      380
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 0,
+     "reason": "Does not meet the criteria",
+     "doubt": "",
+     "box": [
+      53,
+      248,
+      732,
+      390
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Because it is windy they dry fast",
+     "score": 2,
+     "reason": "Only one of the two points, or neither",
+     "doubt": "",
+     "box": [
+      58,
+      240,
+      724,
+      388
+     ]
+    }
+   }
+  },
+  "P012": {
+   "1": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      96,
+      435,
+      121,
+      790
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      88,
+      426,
+      123,
+      789
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      87,
+      424,
+      121,
+      783
+     ]
+    }
+   },
+   "2": {
+    "A": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      244,
+      423,
+      267,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      254,
+      426,
+      266,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "C",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      242,
+      422,
+      267,
+      780
+     ]
+    }
+   },
+   "3": {
+    "A": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      405,
+      421,
+      439,
+      784
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      412,
+      427,
+      441,
+      781
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "A",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      407,
+      436,
+      425,
+      776
+     ]
+    }
+   },
+   "4": {
+    "A": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      570,
+      429,
+      596,
+      776
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      564,
+      431,
+      590,
+      790
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "D",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      565,
+      421,
+      585,
+      777
+     ]
+    }
+   },
+   "5": {
+    "A": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      726,
+      424,
+      749,
+      786
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      716,
+      421,
+      740,
+      780
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "B",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      720,
+      422,
+      755,
+      786
+     ]
+    }
+   },
+   "6": {
+    "A": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      855,
+      434,
+      922,
+      780
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      851,
+      431,
+      922,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "ACD",
+     "score": 0,
+     "reason": "",
+     "doubt": "",
+     "box": [
+      853,
+      421,
+      933,
+      777
+     ]
+    }
+   },
+   "7.1": {
+    "A": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      93,
+      423,
+      285,
+      767
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      90,
+      430,
+      297,
+      772
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "condenses",
+     "score": 2,
+     "reason": "Says condenses",
+     "doubt": "",
+     "box": [
+      95,
+      430,
+      298,
+      773
+     ]
+    }
+   },
+   "7.2": {
+    "A": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      625,
+      429,
+      804,
+      770
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      633,
+      429,
+      798,
+      767
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "gives out",
+     "score": 2,
+     "reason": "Heat is released",
+     "doubt": "",
+     "box": [
+      629,
+      425,
+      792,
+      773
+     ]
+    }
+   },
+   "8.1": {
+    "A": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      755,
+      0,
+      772,
+      318
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      754,
+      0,
+      783,
+      325
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "4",
+     "score": 2,
+     "reason": "Image and object distances are equal, 4 m in all",
+     "doubt": "",
+     "box": [
+      750,
+      0,
+      778,
+      329
+     ]
+    }
+   },
+   "8.2": {
+    "A": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      596,
+      418,
+      892,
+      773
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      601,
+      416,
+      901,
+      778
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "stays the same",
+     "score": 2,
+     "reason": "Correct",
+     "doubt": "",
+     "box": [
+      608,
+      420,
+      905,
+      771
+     ]
+    }
+   },
+   "9.1": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      509,
+      162,
+      743,
+      787
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      504,
+      164,
+      745,
+      783
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 2,
+     "reason": "Angles correct, with arrow",
+     "doubt": "",
+     "box": [
+      503,
+      169,
+      754,
+      780
+     ]
+    }
+   },
+   "9.2": {
+    "A": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      478,
+      184,
+      522,
+      770
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      466,
+      199,
+      527,
+      774
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Dashed normal at right angles to the mirror, equal angles, arrow pointing away",
+     "score": 1,
+     "reason": "Dashed normal at right angles",
+     "doubt": "",
+     "box": [
+      477,
+      191,
+      532,
+      782
+     ]
+    }
+   },
+   "10.1": {
+    "A": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      63,
+      275,
+      563,
+      404
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      58,
+      266,
+      573,
+      404
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "v=s/t=36km/0.5h=72km/h",
+     "score": 3,
+     "reason": "Formula, substitution, result and unit all there",
+     "doubt": "",
+     "box": [
+      62,
+      265,
+      564,
+      402
+     ]
+    }
+   },
+   "10.2": {
+    "A": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      56,
+      552,
+      344,
+      701
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      61,
+      545,
+      332,
+      692
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "72÷3.6=20m/s",
+     "score": 2,
+     "reason": "Converted correctly",
+     "doubt": "",
+     "box": [
+      63,
+      555,
+      347,
+      691
+     ]
+    }
+   },
+   "11.1": {
+    "A": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      46,
+      245,
+      758,
+      391
+     ]
+    },
+    "B": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      54,
+      250,
+      758,
+      378
+     ]
+    },
+    "C": {
+     "status": "ok",
+     "text": "Air flows faster so evaporation is faster",
+     "score": 4,
+     "reason": "Says air moves faster and evaporation speeds up",
+     "doubt": "",
+     "box": [
+      44,
+      249,
+      765,
+      386
+     ]
+    }
+   }
+  }
+ }
+}

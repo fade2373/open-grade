@@ -1,19 +1,19 @@
 // 复核台：看图、按键给分、保存成功才前进。蓝色是 AI 建议，红色是教师定分。
-import { $, $$, esc, fmt, range, api, toast, fail, busy, dialog, S, load, url, nameOf, qTitle, pTitle, cropUrl, READER, STATUS, SOURCE, icon, menu } from './core.js';
+import { $, $$, esc, fmt, range, api, toast, fail, busy, dialog, S, load, url, nameOf, qTitle, pTitle, cropUrl, READER, STATUS, SOURCE, icon, menu, tr, lang } from './core.js';
 
 let Q, filter = 'todo', mode = 'one', list = [], at = 0, row = 0, zoom = 1, near = false, drawing = false, saving = false, undo = [], typed = '', typing, skip = new Set(), groupPoint;
 const cell = (pid, p) => S.x.cells[`${pid}/${p.id}`];
 const question = () => S.x.rubric.questions.find(q => q.id === Q);
 const open = c => c.score === null && c.source !== 'held';
 const TEST = { todo: open, held: c => c.source === 'held', done: c => c.source === 'teacher', all: () => true };
-const FILTERS = { todo: '待定', held: '暂留的', done: '我改过的', all: '全部' };
+const FILTERS = { todo: tr`待定`, held: tr`暂留的`, done: tr`我改过的`, all: tr`全部` };
 const matches = (pid, q, f) => q.points.some(p => TEST[f](cell(pid, p)));
 const count = (q, f) => S.x.papers.filter(p => matches(p.id, q, f)).length;
 
 export function render(el, want = [], keep) {
   const x = S.x;
   if (!x.papers.length || !x.rubric.questions.length) {
-    el.innerHTML = `<div class="ask"><h1>还没有卷子</h1><a class="btn primary huge" href="#/e/${S.id}/papers">去放卷子</a></div>`;
+    el.innerHTML = `<div class="ask"><h1>${tr`还没有卷子`}</h1><a class="btn primary huge" href="#/e/${S.id}/papers">${tr`去放卷子`}</a></div>`;
     return;
   }
   if (!question()) { Q = (x.rubric.questions.find(q => count(q, 'todo')) || x.rubric.questions[0]).id; filter = count(question(), 'todo') ? 'todo' : 'all'; }
@@ -21,7 +21,7 @@ export function render(el, want = [], keep) {
   relist();
   const [wq, wp, wt] = want; // 从进度图点过来，直达那一处
   if (wp && x.papers.some(p => p.id === wp) && x.rubric.questions.some(q => q.id === wq)) { Q = wq; mode = 'one'; filter = 'all'; relist(wp); row = Math.max(0, question().points.findIndex(p => p.id === wt)); }
-  el.innerHTML = `<div class="desk"><aside class="qnav" id="qnav" aria-label="题目"></aside><section class="stagebox" id="stagebox"></section><aside class="info" id="info"></aside></div>`;
+  el.innerHTML = `<div class="desk"><aside class="qnav" id="qnav" aria-label="${tr`题目`}"></aside><section class="stagebox" id="stagebox"></section><aside class="info" id="info"></aside></div>`;
   draw();
 }
 function relist(pid) {
@@ -35,27 +35,27 @@ function firstRow() {
 }
 function draw() { nav(); mode === 'one' ? stage() : groups(); info(); }
 function nav() {
-  $('#qnav').innerHTML = S.x.rubric.questions.map(q => { const n = count(q, 'todo'); return `<button data-act="q" data-id="${esc(q.id)}" class="${q.id === Q ? 'on' : ''}" aria-label="${esc(qTitle(q))}，${n ? `还有 ${n} 份` : '已定完'}"><b>${esc(/^\d/.test(q.id) ? q.id : q.id.slice(0, 2))}</b><small>${n || '✓'}</small></button>`; }).join('');
+  $('#qnav').innerHTML = S.x.rubric.questions.map(q => { const n = count(q, 'todo'); return `<button data-act="q" data-id="${esc(q.id)}" class="${q.id === Q ? 'on' : ''}" aria-label="${esc(qTitle(q))}，${n ? tr`还有 ${n} 份` : tr`已定完`}"><b>${esc(/^\d/.test(q.id) ? q.id : q.id.slice(0, lang === 'zh' ? 2 : 6))}</b><small>${n || '✓'}</small></button>`; }).join('');
 }
 function bar() {
   const q = question(), n = count(q, 'todo'), held = count(q, 'held'), done = count(q, 'done');
-  return `<div class="bar"><h1>${esc(qTitle(q))}</h1><span class="left">${filter === 'todo' || mode === 'group' ? (n ? `还有 ${n} 份` : '定完了') : `正在看：${FILTERS[filter]}<button class="link" data-act="filter" data-id="todo">返回</button>`}</span><span class="grow"></span>
-    <span class="seg"><button data-act="mode" data-v="one" class="${mode === 'one' ? 'on' : ''}">一份份看</button><button data-act="mode" data-v="group" class="${mode === 'group' ? 'on' : ''}">一样的一起定</button></span>
-    ${menu([...(mode === 'one' && list[at] ? [['whole', '看整张卷子'], ['draw', '重画批注圈'], ['history', '修改记录']] : []), ...(held ? [['filter', `暂留的 ${held} 份`, 'data-id="held"']] : []), ...(done ? [['filter', `我改过的 ${done} 份`, 'data-id="done"']] : []), ['filter', '全部卷子', 'data-id="all"'], ['keys', '快捷键']])}</div>`;
+  return `<div class="bar"><h1>${esc(qTitle(q))}</h1><span class="left">${filter === 'todo' || mode === 'group' ? (n ? tr`还有 ${n} 份` : tr`定完了`) : `${tr`正在看：${FILTERS[filter]}`}<button class="link" data-act="filter" data-id="todo">${tr`返回`}</button>`}</span><span class="grow"></span>
+    <span class="seg"><button data-act="mode" data-v="one" class="${mode === 'one' ? 'on' : ''}">${tr`一份份看`}</button><button data-act="mode" data-v="group" class="${mode === 'group' ? 'on' : ''}">${tr`一样的一起定`}</button></span>
+    ${menu([...(mode === 'one' && list[at] ? [['whole', tr`看整张卷子`], ['draw', tr`重画批注圈`], ['history', tr`修改记录`]] : []), ...(held ? [['filter', tr`暂留的 ${held} 份`, 'data-id="held"']] : []), ...(done ? [['filter', tr`我改过的 ${done} 份`, 'data-id="done"']] : []), ['filter', tr`全部卷子`, 'data-id="all"'], ['keys', tr`快捷键`]])}</div>`;
 }
 /* ---------- 单份 ---------- */
 function stage() {
   const pid = list[at], q = question(), box = $('#stagebox');
   if (!pid) {
     const next = S.x.rubric.questions.find(a => count(a, 'todo')), held = Object.values(S.x.cells).filter(c => c.source === 'held').length;
-    box.innerHTML = `${bar()}<div class="ask"><span class="bigcheck">${icon('check')}</span><h1>${next ? `${esc(qTitle(q))}定完了` : held ? `只剩暂留的 ${held} 处` : '全部定完'}</h1>${next ? `<button class="primary huge" data-act="q" data-id="${esc(next.id)}">接着定${esc(qTitle(next))}</button>` : held ? '<button class="primary huge" data-act="heldNext">看暂留的</button>' : `<a class="btn primary huge" href="#/e/${S.id}/results">看成绩</a>`}</div>`;
+    box.innerHTML = `${bar()}<div class="ask"><span class="bigcheck">${icon('check')}</span><h1>${next ? tr`${esc(qTitle(q))}定完了` : held ? tr`只剩暂留的 ${held} 处` : tr`全部定完`}</h1>${next ? `<button class="primary huge" data-act="q" data-id="${esc(next.id)}">${tr`接着定${esc(qTitle(next))}`}</button>` : held ? `<button class="primary huge" data-act="heldNext">${tr`看暂留的`}</button>` : `<a class="btn primary huge" href="#/e/${S.id}/results">${tr`看成绩`}</a>`}</div>`;
     return;
   }
   const paper = S.x.papers.find(p => p.id === pid);
-  box.innerHTML = `${bar()}<div class="stage ${drawing ? 'drawing' : ''}" id="stage"><div id="shotbox"><div id="ring"></div><img id="shot" alt="${esc(nameOf(paper) || pid)} ${esc(qTitle(q))}的作答" draggable="false" src="${cropUrl(pid, q.id, near ? '&near=true' : '')}"></div></div>
-    <div class="zooms"><button data-act="zoom" data-z="-1" aria-label="缩小">−</button><button data-act="zoom" data-z="1" aria-label="放大">＋</button><button data-act="near" class="${near ? 'on' : ''}" aria-label="看周边" title="看周边（空格）">${icon('expand')}</button></div>${drawing ? '<div class="say float">拖一个框，圈住写错的地方</div>' : ''}
+  box.innerHTML = `${bar()}<div class="stage ${drawing ? 'drawing' : ''}" id="stage"><div id="shotbox"><div id="ring"></div><img id="shot" alt="${tr`${esc(nameOf(paper) || pid)} ${esc(qTitle(q))}的作答`}" draggable="false" src="${cropUrl(pid, q.id, near ? '&near=true' : '')}"></div></div>
+    <div class="zooms"><button data-act="zoom" data-z="-1" aria-label="${tr`缩小`}">−</button><button data-act="zoom" data-z="1" aria-label="${tr`放大`}">＋</button><button data-act="near" class="${near ? 'on' : ''}" aria-label="${tr`看周边`}" title="${tr`看周边（空格）`}">${icon('expand')}</button></div>${drawing ? `<div class="say float">${tr`拖一个框，圈住写错的地方`}</div>` : ''}
     <div class="score"><div class="who">${esc(nameOf(paper) || pid)}<small>${nameOf(paper) ? pid : ''}</small></div><div class="rows">${q.points.map((p, i) => line(pid, p, i)).join('')}</div></div>
-    <div class="film" id="film">${list.map((id, i) => `<button data-act="go" data-i="${i}" class="${i === at ? 'on' : ''}" aria-label="第 ${i + 1} 份"><img loading="lazy" alt="" src="${closeup(id, q, cell(id, q.points[row]).mark)}">${badge(id, q)}</button>`).join('')}</div>`;
+    <div class="film" id="film">${list.map((id, i) => `<button data-act="go" data-i="${i}" class="${i === at ? 'on' : ''}" aria-label="${tr`第 ${i + 1} 份`}"><img loading="lazy" alt="" src="${closeup(id, q, cell(id, q.points[row]).mark)}">${badge(id, q)}</button>`).join('')}</div>`;
   const img = $('#shot');
   img.onload = fit;
   drag($('#stage'));
@@ -66,27 +66,27 @@ function stage() {
 }
 function badge(pid, q) {
   const cs = q.points.map(p => cell(pid, p));
-  if (cs.some(c => c.source === 'held')) return '<em class="held">留</em>';
+  if (cs.some(c => c.source === 'held')) return `<em class="held">${tr`留`}</em>`;
   if (cs.some(open)) return '<em class="todo"></em>';
   return `<em class="${cs.some(c => c.source === 'teacher') ? 'me' : 'ai'}">${fmt(cs.reduce((a, c) => a + c.score, 0))}</em>`;
 }
 // 两阅各投了几分，直接标在分数按钮下面
 function votes(c, n) {
   const who = Object.entries(c.reads).filter(([, r]) => r.fresh && r.score === n).map(([k]) => READER[k]);
-  return who.length ? `<small>${who.length > 1 && !who.includes('仲裁') ? 'AI' : who.join(' ')}</small>` : '';
+  return who.length ? `<small>${who.length > 1 && !who.includes(READER.C) ? 'AI' : who.join(' ')}</small>` : '';
 }
 function line(pid, p, i) {
-  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: '先放着的', always: '这题每份都要你看', conflict: '两遍不一样', doubt: 'AI 拿不准', missing: 'AI 还没判', stale: '标准改过，要重判' }[c.source] || '', one = question().points.length === 1;
+  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: tr`先放着的`, always: tr`这题每份都要你看`, conflict: tr`两遍不一样`, doubt: tr`AI 拿不准`, missing: tr`AI 还没判`, stale: tr`标准改过，要重判` }[c.source] || '', one = question().points.length === 1;
   return `<div class="line ${i === row && !one ? 'on' : ''}" data-act="row" data-i="${i}">${one ? '' : `<b class="pt">${esc(pTitle(p))}</b>`}<div class="lv ${p.levels.length > 12 ? 'many' : ''}">${p.levels.map(n => `<button data-act="score" data-i="${i}" data-n="${n}" class="${mine && c.score === n ? 'me' : ''} ${!mine && c.suggest === n ? 'ai' : ''}">${fmt(n)}${mine ? '' : votes(c, n)}</button>`).join('')}</div>
-    <span class="tag">${tag}</span><button class="link" data-act="${mine ? 'clear' : 'hold'}" data-i="${i}">${mine ? '撤回' : c.source === 'held' ? '取消暂留' : '先放着'}</button></div>`;
+    <span class="tag">${tag}</span><button class="link" data-act="${mine ? 'clear' : 'hold'}" data-i="${i}">${mine ? tr`撤回` : c.source === 'held' ? tr`取消暂留` : tr`先放着`}</button></div>`;
 }
 function info() {
   const q = question(), p = mode === 'group' ? S.byPoint[groupPoint] : q.points[row], pid = mode === 'one' ? list[at] : null, c = pid && cell(pid, p), reads = c ? Object.entries(c.reads).filter(([, r]) => r.fresh) : [];
   const texts = [...new Set(reads.map(([, r]) => r.text))];
   $('#info').innerHTML = `<section>${q.points.length > 1 ? `<small>${esc(pTitle(p))}</small>` : ''}${p.answer ? `<h2>${esc(p.answer)}</h2>` : ''}${p.criterion ? `<p>${esc(p.criterion)}</p>` : ''}</section>
-    ${c && reads.length ? `<section class="reads">${texts.length === 1 && texts[0] ? `<p class="quote">“${esc(texts[0])}”</p>` : ''}${reads.map(([k, r]) => `<div class="read"><header title="${esc(r.model)}"><b>${READER[k]}</b>${r.score === null ? STATUS[r.status] : `${fmt(r.score)} 分`}</header>${texts.length > 1 ? `<p class="quote">“${esc(r.text || '空白')}”</p>` : ''}<p>${esc(r.doubt || r.reason)}</p></div>`).join('')}</section>` : ''}
-    ${c && c.source === 'stale' ? '<section><p class="warn">标准改过了，AI 要重判这一处</p></section>' : ''}
-    ${c?.mark?.by === 'teacher' ? '<button class="link" data-act="unring">批注圈改回 AI 的位置</button>' : ''}`;
+    ${c && reads.length ? `<section class="reads">${texts.length === 1 && texts[0] ? `<p class="quote">“${esc(texts[0])}”</p>` : ''}${reads.map(([k, r]) => `<div class="read"><header title="${esc(r.model)}"><b>${READER[k]}</b>${r.score === null ? STATUS[r.status] : tr`${fmt(r.score)} 分`}</header>${texts.length > 1 ? `<p class="quote">“${esc(r.text || tr`空白`)}”</p>` : ''}<p>${esc(r.doubt || r.reason)}</p></div>`).join('')}</section>` : ''}
+    ${c && c.source === 'stale' ? `<section><p class="warn">${tr`标准改过了，AI 要重判这一处`}</p></section>` : ''}
+    ${c?.mark?.by === 'teacher' ? `<button class="link" data-act="unring">${tr`批注圈改回 AI 的位置`}</button>` : ''}`;
 }
 function fit() {
   const img = $('#shot'), s = $('#stage');
@@ -129,7 +129,7 @@ function drawRing(el, e) { // 在图上拖一个框，松手即保存
 }
 async function saveMark(box) {
   const pid = list[at], p = question().points[row];
-  try { cell(pid, p).mark = (await api(url('/marks'), { body: { paper: pid, point: p.id, box } })).mark; drawing = false; if (list[at] === pid) draw(); toast(box ? '圈好了' : '已改回 AI 的位置', 'good'); } catch (e) { fail(e); ring(); }
+  try { cell(pid, p).mark = (await api(url('/marks'), { body: { paper: pid, point: p.id, box } })).mark; drawing = false; if (list[at] === pid) draw(); toast(box ? tr`圈好了` : tr`已改回 AI 的位置`, 'good'); } catch (e) { fail(e); ring(); }
 }
 function drag(el) {
   let s;
@@ -181,13 +181,13 @@ async function give(i, action, score) {
   relist(); // 到头了：先回看跳过的，再自动接下一题
   if (filter === 'done' || filter === 'all') at = list.length - 1;
   const next = filter === 'todo' && !list.length && S.x.rubric.questions.find(a => count(a, 'todo'));
-  if (next) { toast(`${qTitle(q)}定完了，接着定${qTitle(next)}`, 'good'); Q = next.id; zoom = 1; relist(); }
+  if (next) { toast(tr`${qTitle(q)}定完了，接着定${qTitle(next)}`, 'good'); Q = next.id; zoom = 1; relist(); }
   draw();
 }
 function move(d) { if (list[at + d]) { at += d; zoom = 1; firstRow(); draw(); } }
 async function back() {
   const last = undo.at(-1);
-  if (!last) return toast('没有可撤销的操作');
+  if (!last) return toast(tr`没有可撤销的操作`);
   if (!await commit(last, false)) return;
   undo.pop();
   if (mode === 'one') {
@@ -196,9 +196,9 @@ async function back() {
     relist(last[0].pid);
     row = question().points.findIndex(p => p.id === last[0].p.id);
   }
-  draw(); toast(last.length > 1 ? `已撤销 ${last.length} 处` : '已撤销');
+  draw(); toast(last.length > 1 ? tr`已撤销 ${last.length} 处` : tr`已撤销`);
 }
-const adopt = () => { const p = question().points[row], c = list[at] && cell(list[at], p); if (!c || c.source === 'teacher') return; c.suggest === null ? toast('两阅不一致，没有统一建议，请看图给分') : give(row, 'score', c.suggest); };
+const adopt = () => { const p = question().points[row], c = list[at] && cell(list[at], p); if (!c || c.source === 'teacher') return; c.suggest === null ? toast(tr`两阅不一致，没有统一建议，请看图给分`) : give(row, 'score', c.suggest); };
 function digit(ch) { // 支持 1.5、12 这类多位分值：还有更长的可能时稍等一下
   clearTimeout(typing);
   typed += ch;
@@ -206,7 +206,7 @@ function digit(ch) { // 支持 1.5、12 这类多位分值：还有更长的可�
   const done = () => { const n = +typed; typed = ''; give(row, 'score', n); };
   if (exact && !longer) done();
   else if (longer) typing = setTimeout(() => exact ? done() : typed = '', 650);
-  else { toast(`没有 ${typed} 分这一档`); typed = ''; }
+  else { toast(tr`没有 ${typed} 分这一档`); typed = ''; }
 }
 export function key(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -235,7 +235,7 @@ function buckets(p) {
   for (const paper of S.x.papers) {
     const c = cell(paper.id, p), r = ['C', 'A', 'B'].map(k => c.reads[k]).find(a => a?.fresh);
     const texts = [...new Set(['A', 'B'].map(k => c.reads[k]).filter(a => a?.fresh).map(a => norm(a.text)))];
-    const id = !r ? '还没判' : texts.length > 1 ? '两阅识读不同，请单独看' : r.status === 'blank' ? '空白' : texts[0] || '没有识读文字';
+    const id = !r ? tr`还没判` : texts.length > 1 ? tr`两阅识读不同，请单独看` : r.status === 'blank' ? tr`空白` : texts[0] || tr`没有识读文字`;
     const g = map.get(id) || map.set(id, { id, text: r && texts.length < 2 && r.text ? r.text : id, mixed: !r || texts.length > 1, items: [] }).get(id);
     g.items.push({ pid: paper.id, c });
   }
@@ -248,8 +248,8 @@ function groups() {
   $('#stagebox').innerHTML = `${bar()}<div class="groups">${q.points.length > 1 ? `<span class="seg">${q.points.map(a => `<button data-act="gp" data-id="${esc(a.id)}" class="${a.id === groupPoint ? 'on' : ''}">${esc(pTitle(a))}</button>`).join('')}</span>` : ''}
     ${buckets(p).map((g, i) => {
     const free = g.items.filter(x => x.c.source !== 'teacher' && !skip.has(`${x.pid}/${p.id}`)), need = g.items.some(x => x.c.score === null);
-    return `<section class="group"><header><h2>${esc(g.text)}</h2><span class="left">${g.items.length} 份${g.mixed ? '，要一份份看' : ''}</span><span class="grow"></span>${g.mixed ? '' : `<div class="lv">${p.levels.slice(0, 14).map(n => `<button data-act="bulk" data-g="${i}" data-n="${n}" ${free.length ? '' : 'disabled'} class="${free.length && free.every(x => x.c.suggest === n) ? 'ai' : ''}">${fmt(n)}${need && free.some(x => votes(x.c, n)) && !free.every(x => x.c.suggest === n) ? votes(free[0].c, n) : ''}</button>`).join('')}</div>`}</header>
-      <div class="thumbs">${g.items.map(x => { const t = x.c.source === 'teacher', out = skip.has(`${x.pid}/${p.id}`); return `<button data-act="${g.mixed || t ? 'jump' : 'skip'}" data-id="${x.pid}" class="${out ? 'out' : ''}" title="${g.mixed || t ? '点开看这一份' : out ? '点一下放回来' : '点一下排除这一份'}"><img loading="lazy" alt="${x.pid}" src="${closeup(x.pid, q, x.c.mark)}">${t ? `<em class="me">${fmt(x.c.score)}</em>` : x.c.score === null ? '<em class="todo"></em>' : ''}${out ? '<i>不算它</i>' : ''}</button>`; }).join('')}</div></section>`;
+    return `<section class="group"><header><h2>${esc(g.text)}</h2><span class="left">${tr`${g.items.length} 份${g.mixed ? tr`，要一份份看` : ''}`}</span><span class="grow"></span>${g.mixed ? '' : `<div class="lv">${p.levels.slice(0, 14).map(n => `<button data-act="bulk" data-g="${i}" data-n="${n}" ${free.length ? '' : 'disabled'} class="${free.length && free.every(x => x.c.suggest === n) ? 'ai' : ''}">${fmt(n)}${need && free.some(x => votes(x.c, n)) && !free.every(x => x.c.suggest === n) ? votes(free[0].c, n) : ''}</button>`).join('')}</div>`}</header>
+      <div class="thumbs">${g.items.map(x => { const t = x.c.source === 'teacher', out = skip.has(`${x.pid}/${p.id}`); return `<button data-act="${g.mixed || t ? 'jump' : 'skip'}" data-id="${x.pid}" class="${out ? 'out' : ''}" title="${g.mixed || t ? tr`点开看这一份` : out ? tr`点一下放回来` : tr`点一下排除这一份`}"><img loading="lazy" alt="${x.pid}" src="${closeup(x.pid, q, x.c.mark)}">${t ? `<em class="me">${fmt(x.c.score)}</em>` : x.c.score === null ? '<em class="todo"></em>' : ''}${out ? `<i>${tr`不算它`}</i>` : ''}</button>`; }).join('')}</div></section>`;
   }).join('')}</div>`;
 }
 export const actions = {
@@ -257,7 +257,7 @@ export const actions = {
   filter(el) { mode = 'one'; filter = el.dataset.id; relist(); draw(); },
   mode(el) { mode = el.dataset.v; skip.clear(); relist(); draw(); },
   heldNext() { const q = S.x.rubric.questions.find(a => count(a, 'held')); mode = 'one'; filter = 'held'; if (q) Q = q.id; relist(); draw(); },
-  keys() { dialog(`<h2>快捷键</h2><div class="keys">${[['0–9', '给分'], ['↵', '听 AI 的'], ['Q W', '听一阅 / 二阅'], ['S', '先放着'], ['Z', '撤销'], ['← →', '换一份'], ['↑ ↓', '换小问'], ['空格', '看周边'], ['C', '重画圈']].map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div><footer><button class="primary" data-close>知道了</button></footer>`, 'small'); },
+  keys() { dialog(`<h2>${tr`快捷键`}</h2><div class="keys">${[['0–9', tr`给分`], ['↵', tr`听 AI 的`], ['Q W', tr`听一阅 / 二阅`], ['S', tr`先放着`], ['Z', tr`撤销`], ['← →', tr`换一份`], ['↑ ↓', tr`换小问`], [tr`空格`, tr`看周边`], ['C', tr`重画圈`]].map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div><footer><button class="primary" data-close>${tr`知道了`}</button></footer>`, 'small'); },
   go(el) { at = +el.dataset.i; zoom = 1; firstRow(); draw(); },
   row(el) { row = +el.dataset.i; $$('.line').forEach((l, i) => l.classList.toggle('on', i === row)); ring(); info(); },
   draw() { drawing = !drawing; stage(); },
@@ -270,13 +270,13 @@ export const actions = {
   near() { near = !near; stage(); },
   whole() {
     const paper = S.x.papers.find(p => p.id === list[at]), page = S.x.template.regions[Q]?.[0]?.page || 0;
-    dialog(`<div class="head"><h2>${esc(nameOf(paper) || paper.id)}</h2><span class="seg"><button class="on" data-k="page">原卷</button><button data-k="marked">批注后</button></span><button data-close class="icon" aria-label="关闭">×</button></div><div class="pages one">${[page, ...paper.pages.map((_, i) => i).filter(i => i !== page)].map(i => `<img data-n="${i}" src="/api/exams/${S.id}/papers/${paper.id}/page/${i}.jpg?k=${paper.pages[i].key}" alt="第 ${i + 1} 页">`).join('')}</div>`, 'wide');
+    dialog(`<div class="head"><h2>${esc(nameOf(paper) || paper.id)}</h2><span class="seg"><button class="on" data-k="page">${tr`原卷`}</button><button data-k="marked">${tr`批注后`}</button></span><button data-close class="icon" aria-label="${tr`关闭`}">×</button></div><div class="pages one">${[page, ...paper.pages.map((_, i) => i).filter(i => i !== page)].map(i => `<img data-n="${i}" src="/api/exams/${S.id}/papers/${paper.id}/page/${i}.jpg?k=${paper.pages[i].key}" alt="${tr`第 ${i + 1} 页`}">`).join('')}</div>`, 'wide');
     $$('#dialog [data-k]').forEach(b => b.onclick = () => { $$('#dialog [data-k]').forEach(a => a.classList.toggle('on', a === b)); $$('#dialog img').forEach(m => m.src = `/api/exams/${S.id}/papers/${paper.id}/${b.dataset.k}/${m.dataset.n}.jpg?t=${Date.now()}`); });
   },
   async history() {
     const p = question().points[row], h = await api(url(`/history?paper=${list[at]}&point=${encodeURIComponent(p.id)}`)), time = s => s.slice(0, 16).replace('T', ' ');
-    dialog(`<h2>${list[at]} · ${esc(pTitle(p))} 的修改记录</h2><div class="log">${h.decisions.map(d => `<p><time>${time(d.created)}</time><b class="me">${{ score: `定 ${fmt(d.score)} 分`, hold: '暂留', clear: '撤回定分' }[d.action]}</b>${esc(d.note)}</p>`).join('') || '<p class="hint">你还没有改过这一处。</p>'}
-      ${h.reads.map(r => `<p><time>${time(r.created)}</time><b class="ai">${READER[r.reader]} ${r.score === null ? STATUS[r.status] : fmt(r.score) + ' 分'}</b>${esc(r.model)}</p>`).join('')}</div><footer><button data-close>关闭</button></footer>`, 'small');
+    dialog(`<h2>${tr`${list[at]} · ${esc(pTitle(p))} 的修改记录`}</h2><div class="log">${h.decisions.map(d => `<p><time>${time(d.created)}</time><b class="me">${{ score: tr`定 ${fmt(d.score)} 分`, hold: tr`暂留`, clear: tr`撤回定分` }[d.action]}</b>${esc(d.note)}</p>`).join('') || `<p class="hint">${tr`你还没有改过这一处。`}</p>`}
+      ${h.reads.map(r => `<p><time>${time(r.created)}</time><b class="ai">${READER[r.reader]} ${r.score === null ? STATUS[r.status] : fmt(r.score) + ` ${tr`分`}`}</b>${esc(tr(r.model))}</p>`).join('')}</div><footer><button data-close>${tr`关闭`}</button></footer>`, 'small');
   },
   gp(el) { groupPoint = el.dataset.id; skip.clear(); draw(); },
   skip(el) { const k = `${el.dataset.id}/${groupPoint}`; skip.has(k) ? skip.delete(k) : skip.add(k); groups(); },
@@ -284,6 +284,6 @@ export const actions = {
   bulk: el => busy(el, async () => {
     const p = S.byPoint[groupPoint], g = buckets(p)[el.dataset.g], n = +el.dataset.n;
     const items = g.items.filter(x => x.c.source !== 'teacher' && !skip.has(`${x.pid}/${p.id}`)).map(x => ({ pid: x.pid, p, action: 'score', score: n }));
-    if (await commit(items)) { draw(); toast(`「${g.text.slice(0, 12)}」${items.length} 份都定为 ${fmt(n)} 分`, 'good', { label: '撤销', run: back }); }
+    if (await commit(items)) { draw(); toast(tr`「${g.text.slice(0, 12)}」${items.length} 份都定为 ${fmt(n)} 分`, 'good', { label: tr`撤销`, run: back }); }
   }),
 };

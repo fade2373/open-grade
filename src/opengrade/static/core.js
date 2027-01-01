@@ -1,5 +1,7 @@
 // 公用小工具：请求、弹窗、提示、事件分发。没有框架，也没有构建步骤。
+import { tr } from './i18n.js';
 export * from './ui.js';
+export * from './i18n.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -14,9 +16,9 @@ export async function api(path, { method, body, form } = {}) {
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
       body: form || (body !== undefined ? JSON.stringify(body) : undefined),
     });
-  } catch { throw Error('连不上 OpenGrade，请确认启动窗口还开着'); }
+  } catch { throw Error(tr`连不上 OpenGrade，请确认启动窗口还开着`); }
   const data = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
-  if (!r.ok) throw Object.assign(Error(data?.error || `请求失败（${r.status}）`), { status: r.status });
+  if (!r.ok) throw Object.assign(Error(tr(data?.error) || tr`请求失败（${r.status}）`), { status: r.status });
   return data;
 }
 
@@ -39,8 +41,8 @@ export function dialog(html, cls = '') {
   if (!d.open) d.showModal();
   return d;
 }
-export const ask = (title, text, ok = '确定', danger = false) => new Promise(done => {
-  const d = dialog(`<h2>${esc(title)}</h2><p class="pre">${esc(text)}</p><footer><button data-close>取消</button><button class="${danger ? 'danger' : 'primary'}" id="askOk">${esc(ok)}</button></footer>`, 'small');
+export const ask = (title, text, ok = tr`确定`, danger = false) => new Promise(done => {
+  const d = dialog(`<h2>${esc(title)}</h2><p class="pre">${esc(text)}</p><footer><button data-close>${tr`取消`}</button><button class="${danger ? 'danger' : 'primary'}" id="askOk">${esc(ok)}</button></footer>`, 'small');
   let yes = false;
   $('#askOk').onclick = () => { yes = true; d.close(); };
   const closed = () => { // 上一个弹窗的 close 事件可能迟到，这时新弹窗还开着，不能当成取消
@@ -70,17 +72,17 @@ export async function busy(el, work) { // 按钮防连点
 // 带下载错误提示的导出：直接点链接遇到 409 会把 JSON 存成文件
 export async function download(path) {
   const r = await fetch('/api' + path);
-  if (!r.ok) throw Object.assign(Error((await r.json().catch(() => ({}))).error || '导出失败'), { status: r.status });
+  if (!r.ok) throw Object.assign(Error(tr((await r.json().catch(() => ({}))).error) || tr`导出失败`), { status: r.status });
   const name = decodeURIComponent((r.headers.get('content-disposition') || '').split("UTF-8''")[1] || 'download');
   const url = URL.createObjectURL(await r.blob());
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export const TYPES = { choice: '选择', fill: '填空', open: '解答', drawing: '作图' };
-export const READER = { A: '一阅', B: '二阅', C: '仲裁' };
-export const STATUS = { ok: '可判分', blank: '空白', unclear: '看不清', image: '图有问题', dispute: '标准没覆盖' };
-export const SOURCE = { teacher: '教师已定', held: '暂留', agreed: '两阅一致', single: '单阅建议', arbitrated: '仲裁建议', conflict: '两阅分歧', doubt: 'AI 拿不准', always: '须过目', missing: '还没判', stale: '标准已变，需重判' };
+export const TYPES = { choice: tr`选择`, fill: tr`填空`, open: tr`解答`, drawing: tr`作图` };
+export const READER = { A: tr`一阅`, B: tr`二阅`, C: tr`仲裁` };
+export const STATUS = { ok: tr`可判分`, blank: tr`空白`, unclear: tr`看不清`, image: tr`图有问题`, dispute: tr`标准没覆盖` };
+export const SOURCE = { teacher: tr`教师已定`, held: tr`暂留`, agreed: tr`两阅一致`, single: tr`单阅建议`, arbitrated: tr`仲裁建议`, conflict: tr`两阅分歧`, doubt: tr`AI 拿不准`, always: tr`须过目`, missing: tr`还没判`, stale: tr`标准已变，需重判` };
 
 // 当前考试
 export const S = { id: null, x: null };
@@ -93,7 +95,7 @@ export async function load() {
   return S.x;
 }
 export const nameOf = paper => S.student[paper.student_id]?.name || '';
-export const qTitle = q => /^\d/.test(q.id) ? `第 ${q.id} 题` : q.id;
+export const qTitle = q => /^\d/.test(q.id) ? tr`第 ${q.id} 题` : q.id;
 export const pTitle = p => p.label || p.id;
 export const cropUrl = (pid, q, extra = '') => `/api/exams/${S.id}/papers/${pid}/crop.jpg?q=${encodeURIComponent(q)}&k=${keyOf(pid, q)}${extra}`;
 function keyOf(pid, q) { // 图片长缓存，靠指纹换地址

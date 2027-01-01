@@ -12,6 +12,8 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+from . import i18n
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL, rev INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS students(id TEXT PRIMARY KEY, name TEXT NOT NULL, class_name TEXT NOT NULL, seq INTEGER NOT NULL);
@@ -92,7 +94,7 @@ class Exam:
             conn.close()
 
     @classmethod
-    def create(cls, title, subject="", reads=2, exam_id=None):
+    def create(cls, title, subject="", reads=2, exam_id=None, lang="zh"):
         title = title.strip()
         if not title or len(title) > 80:
             raise ValueError("请填写考试名称，最多 80 字")
@@ -107,7 +109,7 @@ class Exam:
             db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         db.close()
         exam = cls(exam_id)
-        exam.put("info", {"title": title, "subject": subject.strip(), "reads": reads, "created": now()})
+        exam.put("info", {"title": title, "subject": subject.strip(), "reads": reads, "lang": lang, "created": now()})
         return exam
 
     @classmethod
@@ -318,12 +320,13 @@ def parse_roster(name, content):
     rows = [r for r in rows if any(r)]
     if not rows:
         raise ValueError("名单是空的")
-    if "姓名" in rows[0]:
-        head, rows = rows[0], rows[1:]
+    alias = i18n.aliases(("学号", "姓名", "班级", "考号")) | {"考生号": "考号", "准考证号": "考号", "id": "学号", "student": "姓名", "full name": "姓名", "group": "班级"}
+    titles = [alias.get(c.lower(), c) for c in rows[0]]
+    if "姓名" in titles:
+        head, rows = titles, rows[1:]
         at = {k: head.index(k) for k in ("学号", "姓名", "班级") if k in head}
-        number = next((k for k in ("考号", "准考证号", "考生号") if k in head), None)
-        if number:
-            at["学号"] = head.index(number)
+        if "考号" in head:
+            at["学号"] = head.index("考号")
     elif len(rows[0]) == 1:
         at = {"姓名": 0}
     else:
