@@ -1,26 +1,22 @@
-import { $, esc, fmt, api, toast, ask, busy, dialog, download, S, load, url, qTitle, pTitle, TYPES } from './core.js';
+import { $, $$, esc, fmt, api, toast, ask, busy, dialog, download, S, load, url, qTitle, pTitle, icon } from './core.js';
 let D, sort = 'paper';
 
 export async function render(el) {
   const x = S.x;
-  if (!x.papers.length || !x.rubric.questions.length) { el.innerHTML = '<div class="empty"><h2>还没有成绩</h2><p>导入试卷并阅卷后，这里会出现成绩和分析。</p></div>'; return; }
+  if (!x.papers.length || !x.rubric.questions.length) { el.innerHTML = `<div class="ask"><h1>还没有成绩</h1><a class="btn primary huge" href="#/e/${S.id}/rubric">从头开始</a></div>`; return; }
   const [results, exporters] = await Promise.all([api(url('/results')), api('/exporters')]);
   D = results;
   const more = exporters.filter(m => !['scores.xlsx', 'scores.csv', 'marked.pdf', 'overlay.pdf'].includes(m.name)); // 共创者新加的导出自动出现
   const s = D.summary, final = x.snapshots.find(a => a.current), old = !final && x.snapshots[0];
   const rows = [...D.rows].sort((a, b) => sort === 'score' ? b.high - a.high || b.low - a.low : a.paper.localeCompare(b.paper));
-  el.innerHTML = `<div class="wrap"><div class="head"><div><h1>成绩</h1><p>${final ? `<b class="good">已定稿，第 ${final.version} 版</b> · ${final.created.slice(0, 16).replace('T', ' ')}` : old ? `<b class="warn">第 ${old.version} 版定稿之后又有改动，需要重新定稿</b>` : '草稿，还没有定稿'}</p></div>
-      <div class="row"><button data-act="get" data-f="scores.xlsx">导出 Excel</button><button data-act="print">批注卷和套印</button>${more.map(m => `<button data-act="get" data-f="${esc(m.name)}">${esc(m.title)}</button>`).join('')}${final ? '' : `<button class="primary" data-act="final" ${x.problems.length ? 'disabled' : ''}>定稿</button>`}</div></div>
-    ${x.problems.length ? `<div class="card pad warnbox"><b>定稿前还要处理：</b>${x.problems.map(esc).join('；')}。<a href="#/e/${S.id}/${x.problems[0].includes('定分') ? 'review' : 'papers'}">去处理</a></div>` : ''}
-    <div class="kpis"><div><small>平均分</small><b>${fmt(s.mean)}</b><span>满分 ${fmt(s.full)}</span></div><div><small>中位数</small><b>${fmt(s.median)}</b></div><div><small>最高 / 最低</small><b>${fmt(s.max)}<i> / ${fmt(s.min)}</i></b></div>
-      <div><small>及格（60%）</small><b>${s.complete ? s.pass : "—"}</b>${s.complete ? "<span>人</span>" : ""}</div><div><small>优秀（85%）</small><b>${s.complete ? s.excellent : "—"}</b>${s.complete ? "<span>人</span>" : ""}</div></div>
-    ${s.complete < s.papers ? `<p class="hint">以上只统计已全部定分的 ${s.complete} 份，另有 ${s.papers - s.complete} 份未定。</p>` : ''}
-    <div class="two"><section class="card pad"><h2>分数分布</h2>${histogram()}</section>
-      <section class="card pad"><h2>各评分点得分率</h2><div class="rates">${D.points.map(p => `<div class="rate" tabindex="0"><span>${esc(rateName(p))}</span><div class="bar ai"><i style="width:${(p.rate ?? 0) * 100}%"></i></div><b>${p.rate === null ? '—' : Math.round(p.rate * 100) + '%'}</b>
-        <div class="tip"><b>${esc(rateName(p))}</b> · ${TYPES[p.type]} · ${fmt(p.max)} 分<br>满分 ${p.full} 人，零分 ${p.zero} 人${p.pending ? `，${p.pending} 人未定` : ''}${p.answer ? `<br>答案：${esc(p.answer)}` : ''}${p.wrong.length ? `<br>常见失分：${p.wrong.slice(0, 3).map(([t, n]) => `${esc(t.slice(0, 18))} ×${n}`).join('、')}` : ''}</div></div>`).join('')}</div></section></div>
-    <section class="card tablebox"><div class="bar2 pad0"><h2>成绩表</h2><span class="grow"></span><div class="tabs">${[['paper', '按试卷'], ['score', '按分数']].map(([k, n]) => `<button data-act="sort" data-id="${k}" class="${k === sort ? 'on' : ''}">${n}</button>`).join('')}</div></div>
-      <div class="scroll"><table class="grid"><thead><tr><th>试卷</th><th>姓名</th><th>总分</th><th>名次</th>${x.rubric.questions.map(q => `<th>${esc(qTitle(q))}</th>`).join('')}</tr></thead><tbody>
-      ${rows.map(r => `<tr><td>${r.paper}</td><td>${esc(r.name) || '<span class="warn">未对上</span>'}</td><td><b>${r.pending ? `${fmt(r.low)}–${fmt(r.high)}` : fmt(r.low)}</b></td><td>${r.rank ?? '—'}</td>${x.rubric.questions.map(q => { const t = r.questions[q.id]; return `<td class="${t.pending ? 'pend' : ''}">${t.pending ? '待定' : fmt(t.low)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section></div>`;
+  const todo = x.problems[0], where = todo?.includes('定分') ? ['review', '去定完'] : ['papers', '去处理'];
+  el.innerHTML = `<div class="wrap results"><div class="verdict"><div>${todo ? `<h1>${esc(todo)}</h1>` : final ? `<h1>${icon('check')}已定稿</h1><small>第 ${final.version} 版　${final.created.slice(0, 16).replace('T', ' ')}</small>` : `<h1>${old ? `第 ${old.version} 版之后改过分` : '全部定完了'}</h1>`}</div>
+    <div class="downs"><button data-act="get" data-f="scores.xlsx">${icon('down')}成绩表</button><button data-act="get" data-f="scores.csv">${icon('table')}CSV</button><button data-act="print">${icon('print')}批注卷</button>${more.map(m => `<button data-act="get" data-f="${esc(m.name)}">${icon('down')}${esc(m.title)}</button>`).join('')}${todo ? `<a class="btn primary huge" href="#/e/${S.id}/${where[0]}">${where[1]}</a>` : final ? '' : `<button class="primary huge" data-act="final">${old ? '重新定稿' : '定稿'}</button>`}</div></div>
+    ${s.complete ? `<div class="nums">${[['平均', fmt(s.mean)], ['中位数', fmt(s.median)], ['最高', fmt(s.max)], ['最低', fmt(s.min)], ['及格', `${s.pass}<i>/${s.complete}</i>`], ['优秀', `${s.excellent}<i>/${s.complete}</i>`]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>` : ''}
+    <div class="two">${s.complete ? `<section><h2>分数分布</h2>${histogram()}</section>` : ''}<section><h2>哪里丢分多</h2><div class="rates">${[...D.points].filter(p => p.rate !== null).sort((a, b) => a.rate - b.rate).map(p => `<div class="rate" tabindex="0"><span>${esc(rateName(p))}</span><div class="track"><i style="width:${p.rate * 100}%"></i></div><b>${Math.round(p.rate * 100)}%</b>
+        <div class="tip">满分 ${fmt(p.max)}${p.answer ? `　答案 ${esc(p.answer.slice(0, 30))}` : ''}<br>${p.full} 人满分，${p.zero} 人零分${p.pending ? `，${p.pending} 人未定` : ''}${p.wrong.length ? `<br>常写错成：${p.wrong.slice(0, 3).map(([t, n]) => `${esc(t.slice(0, 18))} ×${n}`).join('、')}` : ''}</div></div>`).join('')}</div></section></div>
+    <section class="scroll"><table class="grid"><thead><tr><th>姓名</th><th><button class="link" data-act="sort" data-id="${sort === 'score' ? 'paper' : 'score'}">总分${sort === 'score' ? ' ↓' : ''}</button></th><th>名次</th>${x.rubric.questions.map(q => `<th>${esc(/^\d/.test(q.id) ? q.id : q.id)}</th>`).join('')}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.name || '没对上人')} <small>${r.paper.slice(1)}</small></td><td><b>${r.pending ? `${fmt(r.low)}–${fmt(r.high)}` : fmt(r.low)}</b></td><td>${r.rank ?? '·'}</td>${x.rubric.questions.map(q => { const t = r.questions[q.id]; return `<td>${t.pending ? '·' : fmt(t.low)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></section></div>`;
 }
 const rateName = p => { const q = S.x.rubric.questions.find(a => a.id === p.question); return q.points.length === 1 ? qTitle(q) : q.type === 'choice' ? `第 ${p.id} 题` : `${qTitle(q)} ${pTitle(p)}`; };
 function histogram() {
@@ -49,14 +45,10 @@ export const actions = {
     const old = JSON.parse(localStorage.getItem('og:print') || '{}'), two = S.x.template.pages.length > 1;
     const worst = [...D.rows].sort((a, b) => a.high - b.high)[0].paper;
     const field = (name, label) => `<label>${label}<input name="${name}" type="number" step="0.5" min="-50" max="50" value="${esc(old[name] ?? 0)}"></label>`;
-    const d = dialog(`<div class="head2"><h2>批注卷和套印</h2><button data-close class="icon" aria-label="关闭">×</button></div><div class="printbox"><figure><img id="pv" alt="批注预览"><figcaption>${worst} 的预览</figcaption></figure>
-      <form><div><label class="opt"><input type="radio" name="kind" value="marked.pdf" checked><span><b>批注卷</b>红笔批注画在学生答卷上，适合发电子版或重新打印</span></label>
-        <label class="opt"><input type="radio" name="kind" value="overlay.pdf"><span><b>套印</b>只有红字。把原卷放回打印机，批注直接印在原卷上</span></label></div>
-        <label class="check"><input type="checkbox" name="ticks" ${old.ticks ? 'checked' : ''}>对的地方也打勾</label>
-        <div id="ov" hidden><ol class="hint"><li>先用白纸试打一份，选“实际大小 100%”，关掉“适应页面”。</li><li>和原卷叠起来对着光看，量出偏了几毫米填在下面，再试一次。</li><li>对准后再放真卷子，顺序要和试卷编号一致。</li></ol>
-          <div class="cols2">${field('dx', `${two ? '正面' : ''}向右移（毫米）`)}${field('dy', `${two ? '正面' : ''}向下移（毫米）`)}${two ? field('dx2', '反面向右移（毫米）') + field('dy2', '反面向下移（毫米）') : ''}</div></div>
-        <p class="hint">圈的位置由 AI 找，再贴合到学生笔迹上。个别圈得不对，可以在复核台按 C 重画。</p>
-        <footer><button name="one" value="1">只导出 1 份试试</button><button class="primary">导出全部</button></footer></form></div>`, 'wide');
+    const d = dialog(`<div class="printbox"><img id="pv" alt="批注预览"><form><div class="picks stackv"><label><input type="radio" name="kind" value="marked.pdf" checked>${icon('page')}<b>画在卷子上</b><span>发电子版，或重新打印</span></label><label><input type="radio" name="kind" value="overlay.pdf">${icon('print')}<b>印回原卷</b><span>只有红字，套印在原来那张上</span></label></div>
+        <label class="check"><input type="checkbox" name="ticks" ${old.ticks ? 'checked' : ''}>对的也打勾</label>
+        <div id="ov" hidden><p>先导出一份试打。没对准就在这里挪几毫米。</p><div class="cols2">${field('dx', `${two ? '正面' : ''}右移`)}${field('dy', `${two ? '正面' : ''}下移`)}${two ? field('dx2', '反面右移') + field('dy2', '反面下移') : ''}</div><p>打印时选“实际大小 100%”</p></div>
+        <footer><button data-close type="button">取消</button><button name="one" value="1">先试一份</button><button class="primary">导出全部</button></footer></form></div>`, 'wide');
     const f = $('form', d), sync = () => { $('#ov').hidden = f.kind.value !== 'overlay.pdf'; $('#pv').src = `/api/exams/${S.id}/papers/${worst}/marked/0.jpg?ticks=${f.ticks.checked}&overlay=${f.kind.value === 'overlay.pdf'}`; };
     f.onchange = sync; sync();
     f.onsubmit = e => { e.preventDefault();

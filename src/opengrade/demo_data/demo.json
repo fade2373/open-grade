@@ -261,64 +261,73 @@
   "w": 0.1694,
   "h": 0.0365
  },
+ "number": {
+  "page": 1,
+  "x": 0.2581,
+  "y": 0.7862,
+  "w": 0.0968,
+  "h": 0.171,
+  "kind": "bubble",
+  "digits": 2
+ },
  "students": [
   {
-   "id": "D01",
+   "id": "01",
    "name": "演示01",
    "class_name": "示例班"
   },
   {
-   "id": "D02",
+   "id": "02",
    "name": "演示02",
    "class_name": "示例班"
   },
   {
-   "id": "D03",
+   "id": "03",
    "name": "演示03",
    "class_name": "示例班"
   },
   {
-   "id": "D04",
+   "id": "04",
    "name": "演示04",
    "class_name": "示例班"
   },
   {
-   "id": "D05",
+   "id": "05",
    "name": "演示05",
    "class_name": "示例班"
   },
   {
-   "id": "D06",
+   "id": "06",
    "name": "演示06",
    "class_name": "示例班"
   },
   {
-   "id": "D07",
+   "id": "07",
    "name": "演示07",
    "class_name": "示例班"
   },
   {
-   "id": "D08",
+   "id": "08",
    "name": "演示08",
    "class_name": "示例班"
   },
   {
-   "id": "D09",
+   "id": "09",
    "name": "演示09",
    "class_name": "示例班"
   },
   {
-   "id": "D10",
+   "id": "10",
    "name": "演示10",
    "class_name": "示例班"
   },
   {
-   "id": "D11",
+   "id": "11",
    "name": "演示11",
    "class_name": "示例班"
   },
   {
-   "id": "D12",
+   "id": "12",
    "name": "演示12",
    "class_name": "示例班"
   }

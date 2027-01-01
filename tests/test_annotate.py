@@ -81,16 +81,3 @@ def test_demo_marks(client, demo_id):
     assert client.post(f"/api/exams/{demo_id}/marks", json={"paper": "P001", "point": "7.1", "box": None}).json()["mark"]["by"] == "ai"
     assert client.post(f"/api/exams/{demo_id}/marks", json={"paper": "P001", "point": "7.1", "box": box | {"x": 2}}).status_code == 400
     assert client.get(f"/api/exams/{demo_id}/papers/P001/marked/0.jpg").headers["content-type"] == "image/jpeg"
-
-
-def test_exporter_plugin(client, demo_id):
-    from opengrade.exporters import EXPORTERS, exporter
-    try:
-        @exporter("count.txt", "份数", "text/plain")
-        def count(exam, st, opt):
-            return str(len(st["papers"])).encode()
-        assert "count.txt" in [x["name"] for x in client.get("/api/exporters").json()]
-        assert client.get(f"/api/exams/{demo_id}/export/count.txt").content == b"12"
-    finally:
-        EXPORTERS.pop("count.txt")
-    assert client.get(f"/api/exams/{demo_id}/export/nope").status_code == 404

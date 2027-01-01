@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote, urlsplit
@@ -13,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import __version__, annotate, demo, exchange, exporters, grading, imaging, merge, providers, report
+from . import __version__, annotate, api, demo, exchange, exporters, grading, identify, imaging, merge, plugins, providers, report
 from . import rubric as rb
 from .store import Conflict, Exam, NotFound, parse_roster
 
@@ -39,6 +40,7 @@ class TemplateIn(BaseModel):
     regions: dict[str, list[dict]]
     masks: list[dict] = []
     total: dict | None = None
+    number: dict | None = Field(None, description="考号区：框的坐标，加 kind（bubble 填涂 / write 手写）和 digits 位数")
 
 
 class Roster(BaseModel):
@@ -68,6 +70,12 @@ class MarkIn(BaseModel):
     box: dict | None = Field(None, description="整页坐标 {page,x,y,w,h}，0–1；null 表示改回 AI 的位置")
 
 
+class IdentifyIn(BaseModel):
+    method: str
+    profile_id: str | None = None
+    everyone: bool = Field(False, description="连已经对上的也重新识别，用来核对")
+
+
 class RunIn(BaseModel):
     readers: list[Literal["A", "B", "C"]] = Field(min_length=1)
     questions: list[str] | None = None
@@ -81,12 +89,17 @@ class SettingsIn(BaseModel):
     concurrency: int = Field(4, ge=1, le=32)
 
 
+class PluginIn(BaseModel):
+    enabled: bool
+
+
 class ProfileRef(BaseModel):
     profile: dict
 
 
 def create_app(token=None, port=None):
     """token 非空表示允许局域网访问，此时所有请求都要带口令。"""
+    plugins.load_enabled(providers.load_settings()["plugins"])
     app = FastAPI(title="OpenGrade", version=__version__, description="本机 AI 阅卷接口。AI 只提交判读建议；教师给分走 decisions。")
 
     @app.middleware("http")
@@ -165,10 +178,30 @@ def create_app(token=None, port=None):
     def put_settings(body: SettingsIn):
         with providers.LOCK:
             profiles = [resolve_profile(p) for p in body.profiles]
-            ids = {p["id"] for p in profiles}
-            providers.save_settings({"profiles": profiles, "concurrency": body.concurrency,
+            ids = {p["id"] for p in profiles} | {"plugin:" + j["name"] for j in plugins.registry.all("judge")}
+            providers.save_settings({"plugins": providers.load_settings()["plugins"], "profiles": profiles, "concurrency": body.concurrency,
                                      "readers": {k: body.readers.get(k) if body.readers.get(k) in ids else None for k in "ABC"}})
         return providers.public_settings()
+
+    @app.get("/api/plugins")
+    def plugin_list():
+        return {"folder": str(plugins.folder()), "api": plugins.API, "plugins": plugins.listing(providers.load_settings()["plugins"])}
+
+    @app.put("/api/plugins/{pid}")
+    def plugin_switch(pid: str, body: PluginIn):
+        """启用或停用插件，立即生效。启用会运行插件代码，它能读到全部考试数据。"""
+        with providers.LOCK:
+            data = providers.load_settings()
+            data["plugins"] = [p for p in data["plugins"] if p != pid]
+            if body.enabled:
+                state = plugins.enable(pid)
+                if state["error"]:
+                    raise ValueError(f"没有启用：{state['error']}")
+                data["plugins"].append(pid)
+            else:
+                plugins.disable(pid)
+            providers.save_settings(data)
+        return plugin_list()
 
     @app.post("/api/settings/models")
     def models(body: ProfileRef):
@@ -186,7 +219,7 @@ def create_app(token=None, port=None):
             st = merge.state(e)
             cells = st["cells"].values()
             out.append({"id": e.id, **st["info"], "papers": len(st["papers"]), "questions": len(st["rubric"]["questions"]),
-                        "full": rb.total(st["rubric"]), "cells": len(st["cells"]), "pending": sum(c["score"] is None for c in cells),
+                        "full": rb.total(st["rubric"]), "template": bool(st["template"]["pages"]), "cells": len(st["cells"]), "pending": sum(c["score"] is None for c in cells),
                         "job": jobs.get(e.id)})
         return out
 
@@ -288,7 +321,7 @@ def create_app(token=None, port=None):
                 pages.append({"file": name, "w": img.width, "h": img.height, "mm": mm})
         if not 1 <= len(pages) <= 20:
             raise ValueError("模板应为 1 到 20 页，就是一名学生的一整份答题卡")
-        e.put("template", {"pages": pages, "regions": {}, "masks": [], "total": None})
+        e.put("template", {"pages": pages, "regions": {}, "masks": [], "total": None, "number": None})
         return {"pages": pages}
 
     def boxes(items, count, what):
@@ -311,15 +344,22 @@ def create_app(token=None, port=None):
         n, known = len(t["pages"]), {q["id"] for q in e.get("rubric")["questions"]}
         regions = {q: boxes(b, n, f"第 {q} 题") for q, b in body.regions.items() if b and q in known}
         total = boxes([body.total], n, "总分位置")[0] if body.total else None
-        return {"rev": e.put("template", t | {"regions": regions, "masks": boxes(body.masks, n, "姓名区"), "total": total}, body.rev)}
+        number = None
+        if body.number:
+            kind, digits = body.number.get("kind"), body.number.get("digits")
+            if kind not in ("bubble", "write") or not isinstance(digits, int) or not 1 <= digits <= 20:
+                raise ValueError("考号区要选填涂或手写，位数为 1 到 20")
+            number = boxes([body.number], n, "考号区")[0] | {"kind": kind, "digits": digits}
+        return {"rev": e.put("template", t | {"regions": regions, "masks": boxes(body.masks, n, "姓名区"), "total": total, "number": number}, body.rev)}
 
     @app.get("/api/exams/{eid}/template/{n}.jpg")
-    def template_image(eid: str, n: int):
+    def template_image(eid: str, n: int, w: int | None = None):
         e = Exam(eid)
         pages = e.get("template")["pages"]
         if not 0 <= n < len(pages):
             raise NotFound("没有这一页")
-        return FileResponse(e.dir / "template" / pages[n]["file"], media_type="image/jpeg")
+        path = e.dir / "template" / pages[n]["file"]
+        return jpeg(imaging.shrink(imaging.page_image(path), max(80, min(w, 3000)))) if w else FileResponse(path, media_type="image/jpeg")
 
     # ---------- 名单与扫描件 ----------
     @app.post("/api/roster/parse")
@@ -372,27 +412,21 @@ def create_app(token=None, port=None):
                 back = raw[half:][::-1] if order == "stacked-reverse" else raw[half:]
                 groups = [list(x) for x in zip(raw[:half], back)]
             job.update(phase="摆正并对齐")
-            ready = []
-            for group in groups:
-                done = []
-                for i, path in enumerate(group):
-                    if job.stop.is_set():
-                        return None
-                    done.append(place(e, pages[i]["file"], path))
-                    job.tick()
-                ready.append(done)
+
+            def one(task):
+                if job.stop.is_set():
+                    return None
+                done = imaging.place(e, pages[task[0]]["file"], task[1])
+                job.tick()
+                return done
+            with ThreadPoolExecutor(imaging.workers()) as pool:
+                flat = list(pool.map(one, [(i, path) for group in groups for i, path in enumerate(group)]))
+            if job.stop.is_set():
+                return None
+            ready = [flat[i:i + n] for i in range(0, len(flat), n)]
             ids = e.add_papers(ready)
             return {"papers": len(ids), "check": sum(any(not g["ok"] for g in p) for p in ready)}
         return jobs.start(eid, "scan", "导入扫描件", work)
-
-    def place(e, template_file, raw):
-        from PIL import Image
-        with Image.open(raw) as src:
-            img, info = imaging.align(e.dir / "template" / template_file, src.convert("RGB"))
-        content = imaging.to_jpg(img, 88)
-        name = f"{uuid.uuid4().hex[:12]}.jpg"
-        (e.dir / "pages" / name).write_bytes(content)
-        return {"file": name, "key": imaging.digest(content), "raw": str(raw.relative_to(e.dir)), **info}
 
     @app.post("/api/exams/{eid}/papers/{pid}/swap")
     def swap(eid: str, pid: str):
@@ -403,7 +437,7 @@ def create_app(token=None, port=None):
         if len(paper["pages"]) != 2:
             raise ValueError("只有两页的试卷能对调")
         raws = [e.dir / g["raw"] for g in paper["pages"]][::-1]
-        e.update_pages(pid, [place(e, pages[i]["file"], raws[i]) for i in range(2)])
+        e.update_pages(pid, [imaging.place(e, pages[i]["file"], raws[i]) for i in range(2)])
         return e.paper(pid)
 
     @app.post("/api/exams/{eid}/papers/{pid}/checked")
@@ -423,8 +457,20 @@ def create_app(token=None, port=None):
 
     @app.post("/api/exams/{eid}/assign")
     def assign(eid: str, body: Assign):
-        Exam(eid).assign(body.mapping)
+        e = Exam(eid)
+        e.assign(body.mapping)
+        plugins.emit("papers.assigned", e, mapping=body.mapping)
         return {"ok": True}
+
+    @app.post("/api/exams/{eid}/identify")
+    def start_identify(eid: str, body: IdentifyIn):
+        """识别试卷是谁的，结果放在后台任务的 result 里，只是建议；确认后用 assign 提交。"""
+        e = Exam(eid)
+        return jobs.start(eid, "identify", "识别学生", identify.run(e, body.method, body.profile_id, body.everyone))
+
+    @app.get("/api/exams/{eid}/identifiers")
+    def identifiers(eid: str):
+        return identify.options(Exam(eid))
 
     def jpeg(img, quality=86):
         return Response(imaging.to_jpg(img, quality), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=31536000, immutable"})
@@ -465,6 +511,16 @@ def create_app(token=None, port=None):
         missing = [q["id"] for q in st["rubric"]["questions"] if not st["template"]["regions"].get(q["id"])]
         return {"calls": {r: len(grading.plan(st, r, body.questions, only, body.force)) for r in body.readers}, "no_region": missing}
 
+    @app.get("/api/exams/{eid}/progress")
+    def progress(eid: str):
+        """每份试卷一串字符，每个评分点一位：u 还没判，a AI 定了，w 等老师定，t 老师定过。"""
+        st = merge.state(Exam(eid))
+        points = [p["id"] for _, p in rb.iter_points(st["rubric"])]
+
+        def code(c):
+            return "t" if c["source"] == "teacher" else "u" if c["source"] in ("missing", "stale") else "w" if c["score"] is None else "a"
+        return {p["id"]: "".join(code(st["cells"][f"{p['id']}/{i}"]) for i in points) for p in st["papers"]}
+
     @app.post("/api/exams/{eid}/runs")
     def run(eid: str, body: RunIn):
         """启动后台判读。已有有效判读和教师已定的评分点自动跳过，中断后再点一次就是续跑。"""
@@ -503,7 +559,9 @@ def create_app(token=None, port=None):
         """教师给分。整批要么全部保存，要么一处都不动；revision 对不上返回 409。"""
         e = Exam(eid)
         levels = {p["id"]: p["levels"] for _, p in rb.iter_points(e.get("rubric"))}
-        return {"saved": e.decide([i.model_dump() for i in body.items], levels)}
+        saved = e.decide([i.model_dump() for i in body.items], levels)
+        plugins.emit("decisions.saved", e, items=saved)
+        return {"saved": saved}
 
     @app.post("/api/exams/{eid}/marks")
     def set_mark(eid: str, body: MarkIn):
@@ -550,17 +608,19 @@ def create_app(token=None, port=None):
         latest = e.snapshots()[:1]
         if latest and latest[0]["digest"] == digest:
             return {"version": latest[0]["version"]}
-        return {"version": e.add_snapshot(digest, {"rubric": st["rubric"], "results": report.results(st)})}
+        version = e.add_snapshot(digest, {"rubric": st["rubric"], "results": report.results(st)})
+        plugins.emit("exam.finalized", e, version=version)
+        return {"version": version}
 
     @app.get("/api/exporters")
     def exporter_list():
-        return [{k: x[k] for k in ("name", "title", "final")} for x in exporters.EXPORTERS.values()]
+        return [{k: x[k] for k in ("name", "title", "final", "owner")} for x in plugins.registry.all("exporter")]
 
     @app.get("/api/exams/{eid}/export/{kind}")
     def export(eid: str, kind: str, papers: str = "", draft: bool = False, ticks: bool = False,
                dx: float = 0, dy: float = 0, dx2: float = 0, dy2: float = 0):
         """导出。批注类遇到未定分的试卷会拒绝，除非 draft=true。dx/dy 为正面偏移毫米，dx2/dy2 为反面。"""
-        e, x = Exam(eid), exporters.EXPORTERS.get(kind)
+        e, x = Exam(eid), plugins.registry.get("exporter", kind)
         if not x:
             raise NotFound("没有这种导出")
         if max(map(abs, (dx, dy, dx2, dy2))) > 50:
@@ -572,7 +632,13 @@ def create_app(token=None, port=None):
             raise HTTPException(409, f"{len(pending)} 份试卷还有未定分：{'、'.join(pending[:8])}")
         digest = merge.score_digest(st)
         label = next((f"定稿v{s['version']}" for s in e.snapshots() if s["digest"] == digest), "草稿")
-        content = x["run"](e, st, {"label": label, "papers": ids, "ticks": ticks, "offsets": [[dx, dy], [dx2, dy2]]})
+        try:
+            content = x["run"](api.Ctx(e, st, label=label, papers=ids, ticks=ticks, offsets=[[dx, dy], [dx2, dy2]]))
+        except ValueError:
+            raise
+        except Exception as exc:
+            raise ValueError(f"「{x['title']}」导出失败：{type(exc).__name__}：{exc}") from exc
+        content = content.encode("utf-8-sig") if isinstance(content, str) else content
         return download(content, f"{safe_name(st['info']['title'])}_{label}_{x['title']}.{kind.rsplit('.', 1)[-1]}", x["mime"])
 
     app.mount("/", StaticFiles(directory=STATIC, html=True))

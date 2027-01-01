@@ -1,32 +1,36 @@
 // 答题卡模板：上传空白卡，用鼠标给每道题画框
-import { $, $$, esc, api, toast, fail, ask, pick, formOf, busy, S, load, url, qTitle } from './core.js';
+import { $, esc, api, toast, fail, ask, pick, formOf, busy, S, load, url, qTitle, icon, menu, segmented, stepper, redock } from './core.js';
 let T, rev, target, sel, page = 0, saving = Promise.resolve();
 const clone = () => { T = structuredClone(S.x.template); rev = S.x.template_rev; };
-const targets = () => [{ id: '@mask', name: '姓名区', tip: '发给 AI 前会涂掉' }, ...S.x.rubric.questions.map(q => ({ id: q.id, name: qTitle(q), tip: q.title })), { id: '@total', name: '总分位置', tip: '导出批注时写在这里，可不画' }];
-const boxesOf = id => id === '@mask' ? T.masks : id === '@total' ? (T.total ? [T.total] : []) : T.regions[id] || [];
-function setBoxes(id, list) { if (id === '@mask') T.masks = list; else if (id === '@total') T.total = list.at(-1) || null; else T.regions[id] = list; }
+const targets = () => [{ id: '@mask', name: '姓名区', tip: '会遮住，不给 AI 看' }, { id: '@number', name: '考号区', tip: '用来认人', opt: true }, ...S.x.rubric.questions.map(q => ({ id: q.id, name: qTitle(q), tip: q.title })), { id: '@total', name: '总分位置', tip: '总分写在这', opt: true }];
+const boxesOf = id => id === '@mask' ? T.masks : id === '@total' ? (T.total ? [T.total] : []) : id === '@number' ? (T.number ? [T.number] : []) : T.regions[id] || [];
+function setBoxes(id, list) { if (id === '@mask') T.masks = list; else if (id === '@total') T.total = list.at(-1) || null; else if (id === '@number') { const b = list.at(-1); T.number = b ? { kind: 'bubble', digits: 8, ...T.number, ...b } : null; } else T.regions[id] = list; }
 
 export function render(el) {
   clone();
   if (!T.pages.length) {
-    el.innerHTML = `<div class="wrap narrow"><div class="head"><div><h1>答题卡</h1><p>上传一份空白答题卡。之后每份扫描件都会自动摆正，和它对齐。</p></div></div>
-      <button class="drop" data-act="upload"><b>选择空白答题卡</b><span>PDF 或图片，双面就传两页</span><span class="hint">最好是没写过字的空白卡，批注才能圈得准</span></button></div>`;
+    el.innerHTML = `<div class="ask"><h1>放一张空白答题卡</h1><button class="dropzone" data-act="upload">${icon('page')}<b>选文件</b><span>PDF 或照片，双面放两页</span></button></div>`;
     return;
   }
   if (!target || !targets().some(t => t.id === target)) target = nextEmpty() || targets()[0].id;
   page = Math.min(page, T.pages.length - 1);
-  el.innerHTML = `<div class="split"><aside class="side"><h1>给每道题画框</h1><p class="hint">选中左边一项，在卷面上拖出方框。画完自动跳到下一项。一道题分两处，就画两个框。</p>
-      <div id="targets"></div><button class="link" data-act="upload">换一份答题卡</button></aside>
-    <section class="canvas"><div class="bar2"><div class="tabs">${T.pages.map((_, i) => `<button data-act="page" data-i="${i}" class="${i === page ? 'on' : ''}">第 ${i + 1} 页</button>`).join('')}</div><span id="saved" class="hint"></span></div>
+  el.innerHTML = `<div class="split"><aside class="side"><div id="targets"></div></aside><section class="canvas"><div class="prompt" id="prompt"></div>
       <div id="paper" class="paper"><img src="/api/exams/${S.id}/template/${page}.jpg?k=${T.pages[page].file}" alt="答题卡第 ${page + 1} 页" draggable="false"><div id="layer"></div></div></section></div>`;
   list(); layer(); bind();
 }
-const nextEmpty = () => targets().find(t => t.id !== '@total' && !boxesOf(t.id).length)?.id;
+const nextEmpty = () => targets().find(t => !['@total', '@number'].includes(t.id) && !boxesOf(t.id).length)?.id;
+export const next = () => { if (!T?.pages.length) return null; const left = targets().filter(t => !t.opt && !boxesOf(t.id).length); return left.length ? { label: '下一步：放卷子', off: true, note: `还有 ${left.length} 处没圈` } : { label: '下一步：放卷子', href: `#/e/${S.id}/papers` }; };
 function list() {
-  $('#targets').innerHTML = targets().map(t => { const n = boxesOf(t.id).length; return `<button class="target ${t.id === target ? 'on' : ''} ${n ? 'ok' : ''}" data-act="target" data-id="${esc(t.id)}"><em>${n ? '✓' : ''}</em><span><b>${esc(t.name)}</b><small>${esc(t.tip || '')}</small></span>${n > 1 ? `<small>${n} 处</small>` : ''}</button>`; }).join('');
+  const all = targets(), must = all.filter(t => !t.opt), opt = all.filter(t => t.opt), now = all.find(t => t.id === target);
+  const row = t => { const n = boxesOf(t.id).length; return `<button class="target ${t.id === target ? 'on' : ''} ${n ? 'ok' : ''}" data-act="target" data-id="${esc(t.id)}"><em>${n ? '✓' : ''}</em>${esc(t.name)}</button>`; };
+  $('#targets').innerHTML = must.map(row).join('') + '<span class="sep">可以不圈</span>' + opt.map(row).join('');
+  const done = boxesOf(target).length, kind = target === '@number' && T.number;
+  $('#prompt').innerHTML = `<div class="say">${done ? `<b>${esc(now.name)}</b>${kind ? '' : '圈好了'}` : `拖一个框，圈住 <b>${esc(now.name)}</b>`}${done || !now.id.startsWith('@') ? '' : `<small>${esc(now.tip)}</small>`}${kind ? `${segmented('kind', { bubble: '填涂', write: '手写' }, T.number.kind)}${stepper('digits', T.number.digits, '', '位')}` : ''}</div>
+    ${T.pages.length > 1 ? `<span class="seg">${T.pages.map((_, i) => `<button data-act="page" data-i="${i}" class="${i === page ? 'on' : ''}">${T.pages.length === 2 ? ['正面', '反面'][i] : i + 1}</button>`).join('')}</span>` : ''}${menu([['upload', '换一张答题卡']])}`;
+  redock();
 }
 function layer() {
-  $('#layer').innerHTML = targets().flatMap(t => boxesOf(t.id).map((b, i) => b.page !== page ? '' : `<div class="rbox ${t.id[0] === '@' ? 'aux' : ''} ${t.id === target ? 'cur' : ''} ${sel?.id === t.id && sel.i === i ? 'sel' : ''}" data-id="${esc(t.id)}" data-i="${i}" style="left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%"><span>${esc(t.name)}</span><button data-act="drop" aria-label="删除这个框">×</button><i></i></div>`)).join('');
+  $('#layer').innerHTML = targets().flatMap(t => boxesOf(t.id).map((b, i) => b.page !== page ? '' : `<div class="rbox ${t.id[0] === '@' ? 'aux' : ''} ${t.id === target ? 'cur' : ''} ${sel?.id === t.id && sel.i === i ? 'sel' : ''}" data-id="${esc(t.id)}" data-i="${i}" style="left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%">${t.id === '@number' && T.number.kind === 'bubble' ? `<svg viewBox="0 0 ${T.number.digits} 10" preserveAspectRatio="none">${Array.from({ length: T.number.digits - 1 }, (_, i) => `<path d="M${i + 1} 0V10"/>`).join('')}${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${i + 1}H${T.number.digits}"/>`).join('')}</svg>` : ''}<span>${esc(t.name)}</span><button data-act="drop" aria-label="删除这个框">×</button><i></i></div>`)).join('');
 }
 function bind() {
   const layerEl = $('#layer');
@@ -58,9 +62,9 @@ function bind() {
       layerEl.onpointermove = layerEl.onpointerup = layerEl.onpointercancel = null;
       if (mode === 'new') {
         if (box.w > .02 && box.h > .008) {
-          const list0 = target === '@total' ? [] : boxesOf(from);
+          const list0 = ['@total', '@number'].includes(from) ? [] : boxesOf(from);
           setBoxes(from, [...list0, box]); sel = null;
-          if (!list0.length) target = nextEmpty() || from;
+          if (!list0.length && from !== '@number') target = nextEmpty() || from;
           save();
         }
       } else if (moved) save();
@@ -72,9 +76,8 @@ function save() { // 串行保存，始终用最新版本号
   const body = structuredClone(T);
   saving = saving.then(async () => {
     try {
-      rev = (await api(url('/template'), { method: 'PUT', body: { rev, regions: body.regions, masks: body.masks, total: body.total } })).rev;
+      rev = (await api(url('/template'), { method: 'PUT', body: { rev, regions: body.regions, masks: body.masks, total: body.total, number: body.number } })).rev;
       S.x.template = body; S.x.template_rev = rev;
-      if ($('#saved')) $('#saved').textContent = '已自动保存';
       document.dispatchEvent(new Event('og:top'));
     } catch (e) { fail(e); if (e.status === 409) { await load(); render($('#view')); } }
   });
@@ -85,9 +88,11 @@ export function key(e) {
 }
 function remove(id, i) { setBoxes(id, boxesOf(id).filter((_, j) => j !== i)); target = id; sel = null; save(); list(); layer(); }
 export const actions = {
+  seg(b) { T.number.kind = b.dataset.v; save(); list(); layer(); },
+  step(b) { T.number.digits = Math.min(20, Math.max(1, T.number.digits + +b.dataset.d)); save(); list(); layer(); },
   async upload(el) {
     if (S.x.papers.length) return toast('已经导入试卷，不能换答题卡。可以新建一场考试', 'bad');
-    if (T.pages.length && !await ask('换一份答题卡？', '现在画好的框会清空。', '更换', true)) return;
+    if (T.pages.length && !await ask('换一份答题卡？', '圈好的框会清空。', '更换', true)) return;
     const files = await pick('.pdf,image/*,.zip', true);
     if (files.length) await busy(el, async () => { await api(url('/template/pages'), { form: formOf(files) }); page = 0; target = null; await load(); render($('#view')); });
   },

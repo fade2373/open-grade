@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .plugins import builtin, registry
 from .store import home
 
 PRESETS = [
@@ -28,7 +29,7 @@ PRESETS = [
     {"name": "Ollama（本机，数据不出电脑）", "kind": "openai", "base_url": "http://127.0.0.1:11434/v1"},
     {"name": "其他 OpenAI 兼容服务", "kind": "openai", "base_url": ""},
 ]
-DEFAULT_SETTINGS = {"profiles": [], "readers": {"A": None, "B": None, "C": None}, "concurrency": 4}
+DEFAULT_SETTINGS = {"profiles": [], "readers": {"A": None, "B": None, "C": None}, "concurrency": 4, "plugins": []}
 LOCK = threading.Lock()
 
 
@@ -60,7 +61,8 @@ def save_settings(data):
 def public_settings():
     data = load_settings()
     data["profiles"] = [{k: v for k, v in p.items() if k != "api_key"} | {"has_key": bool(p.get("api_key"))} for p in data["profiles"]]
-    return data | {"presets": PRESETS}
+    judges = [{"id": "plugin:" + j["name"], "name": j["title"], "about": j["about"], "online": j["online"]} for j in registry.all("judge")]
+    return data | {"presets": PRESETS, "judges": judges, "kinds": [{"id": m["name"], "name": m["title"]} for m in registry.all("model")]}
 
 
 def clean_profile(p, old=None):
@@ -68,8 +70,8 @@ def clean_profile(p, old=None):
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname or parts.username:
         raise ValueError("接口地址要以 http:// 或 https:// 开头")
-    if p.get("kind") not in ADAPTERS:
-        raise ValueError(f"接口类型只能是 {'、'.join(ADAPTERS)}")
+    if not registry.get("model", p.get("kind")):
+        raise ValueError(f"接口类型只能是 {'、'.join(m['name'] for m in registry.all('model'))}")
     extra = p.get("extra") or {}
     if not isinstance(extra, dict):
         raise ValueError("附加参数要写成 JSON 对象")
@@ -82,9 +84,15 @@ def clean_profile(p, old=None):
 
 
 def profile(pid):
+    """pid 可以是模型配置，也可以是 plugin:名字（插件判读器）。"""
+    if pid and pid.startswith("plugin:"):
+        found = registry.get("judge", pid[7:])
+        if not found:
+            raise ProviderError("这一阅用的插件没有启用", fatal=True)
+        return {"kind": "plugin", "name": found["title"], "model": found["title"], "plugin": pid[7:]}
     found = next((p for p in load_settings()["profiles"] if p["id"] == pid), None)
     if not found:
-        raise ProviderError("还没有给这一阅选模型，请先到「模型设置」配置", fatal=True)
+        raise ProviderError("还没有给这一阅选模型，请先到「设置」配置", fatal=True)
     return found
 
 
@@ -100,8 +108,9 @@ def http_client(p, connections=10):
     return httpx.Client(timeout=httpx.Timeout(180, connect=15), limits=httpx.Limits(max_connections=connections), trust_env=not direct)
 
 
+@builtin.model("openai", "OpenAI 兼容")
 class OpenAI:
-    """OpenAI 兼容接口。要接新的协议，照这个类写一个，登记到 ADAPTERS 就行。"""
+    """OpenAI 兼容接口。要接新的协议，照这个类写一个插件。"""
 
     @staticmethod
     def headers(p):
@@ -129,6 +138,7 @@ class OpenAI:
         return text, choice.get("finish_reason") == "length", {"input": usage.get("prompt_tokens") or 0, "output": usage.get("completion_tokens") or 0}
 
 
+@builtin.model("anthropic", "Anthropic")
 class Anthropic:
     @staticmethod
     def headers(p):
@@ -153,7 +163,11 @@ class Anthropic:
         return text, data.get("stop_reason") == "max_tokens", {"input": used, "output": usage.get("output_tokens") or 0}
 
 
-ADAPTERS = {"openai": OpenAI, "anthropic": Anthropic}
+def adapter_of(p):
+    found = registry.get("model", p["kind"])
+    if not found:
+        raise ProviderError(f"「{p['name']}」用的接口类型 {p['kind']} 不可用，提供它的插件可能停用了", fatal=True)
+    return found["run"]
 
 
 def _explain(r):
@@ -169,7 +183,7 @@ def _explain(r):
 
 
 def list_models(p):
-    adapter = ADAPTERS[p["kind"]]
+    adapter = adapter_of(p)
     try:
         with http_client(p) as client:
             r = client.get(adapter.models_url(p), headers=adapter.headers(p), timeout=20)
@@ -187,7 +201,7 @@ def chat(p, system, text, images, client=None, stop=None, retries=4):
     """发一次图文请求，返回 (文本, {"input", "output"})。限流和临时故障自动退避重试。"""
     if not p["model"]:
         raise ProviderError(f"「{p['name']}」还没填模型名", fatal=True)
-    adapter = ADAPTERS[p["kind"]]
+    adapter = adapter_of(p)
     url, body = adapter.request(p, system, text, [base64.b64encode(i).decode() for i in images])
     body |= p.get("extra") or {}
     own = client is None

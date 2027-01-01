@@ -16,25 +16,22 @@ uv run pytest
 uv run ruff check
 ```
 
+- 用 AI 编程助手的，让它先读 [AGENTS.md](AGENTS.md)。
 - 前端是原生 JavaScript，在 `src/opengrade/static`，改完刷新即可。
 - 修 bug 时请补一个能复现它的测试。测试用本机假模型，不联网，不花钱。
 - 改动较大时，先开 Issue 说说想法。
 
-## 两个现成的插口
+## 先看能不能写成插件
 
-**加一种导出**：在 `src/opengrade/exporters.py` 里写一个函数，成绩页会自动多出一个按钮。
+加导出、判读器、认学生的办法、模型协议，都可以写成插件，放在你自己的仓库里，不用等合并。给仓库加上 `opengrade-plugin` 标签，大家就能搜到。写法见 [插件开发](docs/插件开发.md)，现成的例子在 [`examples/plugins`](examples/plugins)。
 
-```python
-@exporter("slips.csv", "成绩条", "text/csv; charset=utf-8")
-def slips(exam, st, opt):
-    names = {s["id"]: s["name"] for s in st["students"]}
-    lines = [f"{names.get(p['student_id'], p['id'])},{st['totals'][p['id']]['low']}" for p in st["papers"]]
-    return "\n".join(lines).encode("utf-8-sig")
-```
+觉得大多数老师都用得上，再提 PR 收进来。官方自带的功能并不比社区插件高一等。
 
-`st` 是 `merge.state()` 的结果，里面有标准、试卷、名单、每个评分点的分数和来源。`score` 为 `None` 表示未定，不要当成零分。
+## PR 怎样容易合并
 
-**加一种模型协议**：在 `src/opengrade/providers.py` 里照着 `OpenAI` 写一个类，实现 `headers`、`models_url`、`request`、`parse`，登记到 `ADAPTERS`，再在 `static/settings.js` 的接口类型里加一项。
+- 一个 PR 只做一件事，说明它解决了谁的什么麻烦
+- 有测试；改界面的附前后截图（用演示考试）
+- CI 在 Windows、macOS、Linux 上都通过
 
 ## 不能破坏的规则
 

@@ -11,6 +11,8 @@ import webbrowser
 def free_port(host, port):
     for p in range(port, port + 20):
         with socket.socket() as s:
+            if os.name == "posix":  # 刚关掉又打开时，沿用原来的端口
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 s.bind((host, p))
                 return p
@@ -20,7 +22,14 @@ def free_port(host, port):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="opengrade", description="OpenGrade 开源阅卷台")
+    argv = sys.argv[1:] if argv is None else argv
+    for stream in (sys.stdout, sys.stderr):  # Windows 终端默认编码印不出中文
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    if argv[:1] == ["plugin"]:
+        from . import plugin_cli
+        return plugin_cli.main(argv[1:])
+    parser = argparse.ArgumentParser(prog="opengrade", description="OpenGrade 阅卷台。写插件请看 opengrade plugin --help")
     parser.add_argument("--host", default="127.0.0.1", help="默认只允许本机访问；填 0.0.0.0 时局域网可访问，并自动启用访问口令")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--data", help="数据目录，默认为用户目录下的 OpenGrade数据")

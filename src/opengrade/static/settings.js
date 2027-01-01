@@ -1,71 +1,97 @@
-import { $, $$, esc, api, toast, busy, READER } from './core.js';
-let D, touched = false;
-export const dirty = () => touched;
+// 设置：判读分工 / 模型服务 / 插件。改动立即保存，没有总的保存按钮。
+import { $, $$, esc, api, ask, toast, busy, dialog, READER, icon, stepper } from './core.js';
+let D, P, tab = 'models', el;
+const TABS = { models: '接 AI', flow: '谁来判', plugins: '插件' };
+const isLocal = url => /\/\/(127\.|localhost|\[::1\]|192\.168\.|10\.)/.test(url);
+const tested = () => JSON.parse(localStorage.getItem('og:tested') || '{}');
 
-export async function render(el) {
-  D = await api('/settings');
-  touched = false;
-  draw(el);
+export async function render(view, [want] = []) {
+  el = view;
+  [D, P] = await Promise.all([api('/settings'), api('/plugins')]);
+  tab = TABS[want] ? want : 'models';
+  draw();
 }
-function draw(el = $('#view')) {
-  el.innerHTML = `<div class="wrap narrow"><div class="head"><div><h1>模型设置</h1><p>用你自己的账号，接任何能看图的大模型。密钥只存在这台电脑上。</p></div>
-      <button class="primary" data-act="save">保存</button></div>
-    <section class="card pad"><h2>谁来判</h2><p class="hint">一阅和二阅用两家不同的模型，更容易互相查出错误。</p>
-      <div class="cols3">${Object.keys(READER).map(r => `<label>${READER[r]}<select data-reader="${r}"><option value="">${r === 'C' ? '不设仲裁' : '请选择'}</option>${D.profiles.map(p => `<option value="${p.id}" ${D.readers[r] === p.id ? 'selected' : ''}>${esc(p.name)}${p.model ? ' · ' + esc(p.model) : ''}</option>`).join('')}</select></label>`).join('')}</div>
-      <label class="inline">同时判几题<input type="number" min="1" max="32" id="conc" value="${D.concurrency}"><span class="hint">经常提示“请求太频繁”就调小</span></label></section>
-    ${D.profiles.map(profile).join('')}
-    <section class="card pad add"><h2>添加模型服务</h2><div class="chips">${D.presets.map((p, i) => `<button data-act="add" data-i="${i}">${esc(p.name)}</button>`).join('')}</div></section></div>`;
-  el.oninput = e => { touched = true; sync(); };
+function draw() {
+  el.innerHTML = `<div class="settings"><nav class="setnav" aria-label="设置">${Object.entries(TABS).map(([k, n]) => `<a href="#/settings/${k}" class="${k === tab ? 'on' : ''}" ${k === tab ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><section>${{ flow, models, plugins }[tab]()}</section></div>`;
+  $$('[data-reader]', el).forEach(s => s.onchange = () => { D.readers[s.dataset.reader] = s.value || null; save('已保存'); });
 }
-function profile(p, i) {
-  return `<section class="card pad prof" data-p="${i}"><div class="head2"><input class="title" data-f="name" value="${esc(p.name)}" aria-label="名称"><button class="link bad" data-act="drop" data-i="${i}">移除</button></div>
-    <div class="cols2"><label>接口地址<input data-f="base_url" value="${esc(p.base_url)}" placeholder="https://…/v1" spellcheck="false"></label>
-      <label>密钥<input data-f="api_key" type="password" autocomplete="off" placeholder="${p.has_key ? '已保存，不改就留空' : 'sk-…（本机模型可不填）'}" value="${esc(p.api_key || '')}"></label>
-      <label>模型名<input data-f="model" list="m${i}" value="${esc(p.model)}" placeholder="要选能看图的模型" spellcheck="false"><datalist id="m${i}"></datalist></label>
-      <label>接口类型<select data-f="kind"><option value="openai" ${p.kind === 'openai' ? 'selected' : ''}>OpenAI 兼容</option><option value="anthropic" ${p.kind === 'anthropic' ? 'selected' : ''}>Anthropic</option></select></label></div>
-    <details><summary>附加参数</summary><textarea data-f="extra" rows="2" spellcheck="false" placeholder='JSON，会并入请求，例如 {"temperature": 0}'>${esc(typeof p.extra === 'string' ? p.extra : Object.keys(p.extra || {}).length ? JSON.stringify(p.extra) : '')}</textarea></details>
-    <div class="row"><button data-act="models" data-i="${i}">获取模型列表</button><button data-act="test" data-i="${i}">测试看图</button><span class="result" role="status"></span></div></section>`;
+const clean = p => { const { has_key, ...rest } = p; return rest; };
+async function save(text) {
+  D = await api('/settings', { method: 'PUT', body: { profiles: D.profiles.map(clean), readers: D.readers, concurrency: D.concurrency } });
+  draw();
+  if (text) toast(text, 'good');
 }
-function sync() {
-  $$('[data-p]').forEach(s => { const p = D.profiles[s.dataset.p]; $$('[data-f]', s).forEach(i => p[i.dataset.f] = i.value); });
-  $$('[data-reader]').forEach(s => D.readers[s.dataset.reader] = s.value || null);
-  D.concurrency = +$('#conc').value || 4;
+/* ---------- 判读分工 ---------- */
+function flow() {
+  const choose = r => `<select data-reader="${r}" aria-label="${READER[r]}用谁"><option value="">${r === 'C' ? '不设，直接交给我' : '请选择'}</option>${D.profiles.length ? `<optgroup label="模型">${D.profiles.map(p => `<option value="${p.id}" ${D.readers[r] === p.id ? 'selected' : ''}>${esc(p.name)}${p.model ? ' · ' + esc(p.model) : ''}</option>`).join('')}</optgroup>` : ''}${D.judges.length ? `<optgroup label="插件">${D.judges.map(j => `<option value="${esc(j.id)}" ${D.readers[r] === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</optgroup>` : ''}</select>`;
+  const who = r => D.profiles.find(p => p.id === D.readers[r]), a = who('A'), b = who('B'), same = a && b && a.model === b.model && a.base_url === b.base_url;
+  if (!D.profiles.length && !D.judges.length) return `<div class="ask"><h1>先接一个 AI</h1><a class="btn primary huge" href="#/settings/models">去接</a></div>`;
+  return `<div class="rowsx">${['A', 'B', 'C'].map(r => `<label><b>${READER[r]}</b><span>${{ A: '第一遍', B: '第二遍，看不到第一遍', C: '两遍不一样时再核一次' }[r]}</span>${choose(r)}</label>`).join('')}</div>
+    ${same ? '<p class="warn">两遍用了同一个 AI，容易一起看错。换成两家会更稳</p>' : ''}
+    <h2>一次同时判</h2><div class="rowsx"><div><b>${D.concurrency} 题</b><span>越大越快。老提示“太频繁”就调小</span>${stepper('conc', D.concurrency, '', '')}</div></div>`;
 }
-function clean(p) {
-  let extra = p.extra || {};
-  if (typeof extra === 'string') { try { extra = extra.trim() ? JSON.parse(extra) : {}; } catch { throw Error(`「${p.name}」的附加参数不是有效的 JSON`); } }
-  const { has_key, ...rest } = p;
-  return { ...rest, extra };
+/* ---------- 模型服务 ---------- */
+function models() {
+  const t = tested(), state = p => { const x = t[p.id]; return !p.model ? '还没选模型' : x?.model !== p.model ? p.model : x.ok ? `${p.model}　✓ 能看图` : `${p.model}　没测试通过`; };
+  return `${D.profiles.length ? `<h2>已接上</h2><div class="rowsx">${D.profiles.map((p, i) => `<button data-act="edit" data-i="${i}"><b>${esc(p.name)}</b><span class="${t[p.id]?.ok === false ? 'warn' : ''}">${esc(state(p))}</span>${isLocal(p.base_url) ? `<small>${icon('shield')}在本机</small>` : ''}${icon('arrow')}</button>`).join('')}</div><h2>再接一个</h2>` : '<h1>接哪家的 AI？</h1>'}
+    <div class="brands">${D.presets.map((p, i) => { const [, name, note] = p.name.match(/^(.*?)(?:（(.*)）)?$/); return `<button data-act="add" data-i="${i}"><b>${esc(p.base_url ? name : '其他')}</b><small>${esc(isLocal(p.base_url) ? '在本机，不联网' : note || (p.base_url ? '' : '兼容 OpenAI'))}</small></button>`; }).join('')}</div>`;
 }
-const say = (i, text, cls) => { const r = $(`[data-p="${i}"] .result`); r.textContent = text; r.className = 'result ' + cls; };
+function editor(p, isNew) {
+  const d = dialog(`<form class="svcform"><h2>${esc(p.name)}</h2>
+    ${p.base_url && isNew ? '' : `<label>接口地址<input name="base_url" value="${esc(p.base_url)}" placeholder="https://…/v1" spellcheck="false" required></label>`}
+    <label>密钥<input name="api_key" type="password" autocomplete="off" placeholder="${p.has_key ? '已保存，不改就留空' : isLocal(p.base_url) ? '本机模型可以不填' : '从服务商后台复制'}"></label>
+    <label>模型名<div class="keyrow"><input name="model" list="modelList" value="${esc(p.model)}" placeholder="要选能看图的模型" spellcheck="false"><button type="button" id="mGet">获取列表</button></div><datalist id="modelList"></datalist></label>
+    <p class="result" role="status"></p>
+    <details><summary>更多选项</summary><label>显示名称<input name="name" value="${esc(p.name)}"></label><label>接口类型<select name="kind">${D.kinds.map(k => `<option value="${esc(k.id)}" ${p.kind === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+      <label>附加参数（JSON）<textarea name="extra" rows="2" spellcheck="false" placeholder='会并入请求，例如 {"temperature": 0}'>${esc(Object.keys(p.extra || {}).length ? JSON.stringify(p.extra) : '')}</textarea></label></details>
+    <footer>${isNew ? '' : '<button type="button" class="link" id="mDrop">移除</button><span class="grow"></span>'}<button type="button" data-close>取消</button><button class="primary huge">接上</button></footer></form>`, 'small');
+  const f = $('form', d), say = (t, c = '') => { const r = $('.result', f); r.textContent = t; r.className = 'result ' + c; };
+  const read = () => {
+    let extra = {};
+    try { if (f.extra.value.trim()) extra = JSON.parse(f.extra.value); } catch { throw Error('附加参数不是有效的 JSON'); }
+    return { id: p.id, name: f.name.value.trim() || p.name, kind: f.kind.value, base_url: f.base_url?.value.trim() || p.base_url, model: f.model.value.trim(), api_key: f.api_key.value.trim(), extra };
+  };
+  $('#mGet').onclick = e => busy(e.target, async () => {
+    say('正在获取…');
+    try { const { models: m } = await api('/settings/models', { body: { profile: read() } }); $('#modelList').innerHTML = m.map(x => `<option value="${esc(x)}">`).join(''); say(`共 ${m.length} 个，点输入框挑选，或输入几个字筛选`, 'good'); f.model.focus(); } catch (x) { say(x.message, 'bad'); }
+  });
+  if (!isNew) $('#mDrop').onclick = async () => { if (!await ask('移除这个服务？', `「${p.name}」的密钥会一起删掉。`, '移除', true)) return; D.profiles = D.profiles.filter(x => x.id !== p.id); for (const r in D.readers) if (D.readers[r] === p.id) D.readers[r] = null; await save('已移除'); };
+  f.onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => {
+    try {
+      const q = read(), at = D.profiles.findIndex(x => x.id === p.id), before = structuredClone(D);
+      if (!q.model) return say('请填模型名，或点“获取列表”挑一个', 'bad');
+      at < 0 ? D.profiles.push(q) : D.profiles[at] = q;
+      for (const r of ['A', 'B']) D.readers[r] ||= p.id;
+      try { await save(); } catch (x) { D = before; throw x; }
+      say('已保存，正在让它认一张图…');
+      const r = await test(q.id);
+      if (r.ok) { d.close(); toast(`${q.name} 接上了`, 'good'); } else say(r.text, 'bad');
+    } catch (x) { say(x.message, 'bad'); }
+  }); };
+}
+async function test(id) {
+  const p = D.profiles.find(x => x.id === id);
+  let r;
+  try { r = await api('/settings/test', { body: { profile: clean(p) } }); if (!r.ok) r.text = `能连上，但没认出图里的 ${r.expected}，它回答「${r.got}」。请换一个能看图的模型`; } catch (e) { r = { ok: false, text: e.message }; }
+  localStorage.setItem('og:tested', JSON.stringify({ ...tested(), [id]: { ok: r.ok, seconds: r.seconds, model: p.model } }));
+  if (tab === 'models') draw();
+  return r;
+}
+/* ---------- 插件 ---------- */
+function plugins() {
+  return `${P.plugins.length ? `<div class="rowsx">${P.plugins.map(p => `<div><b>${esc(p.name)}</b><span>${esc(p.about || '作者没写说明')}${p.error ? `<em class="warn">${esc(p.error)}</em>` : ''}</span><button class="switch" role="switch" aria-checked="${p.enabled}" aria-label="启用${esc(p.name)}" data-act="plug" data-id="${esc(p.id)}"></button></div>`).join('')}</div>` : `<div class="ask"><h1>还没有插件</h1><p>把插件文件放进文件夹，再点刷新</p></div>`}
+    <div class="row"><button data-act="copy" data-text="${esc(P.folder)}">复制文件夹位置</button><button data-act="rescan">刷新</button><a class="btn link" href="https://github.com/fade2373/opengrade/blob/main/docs/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91.md" target="_blank" rel="noreferrer">自己写一个</a></div>`;
+}
 export const actions = {
-  add(el) {
-    sync();
-    const preset = D.presets[el.dataset.i], id = Math.random().toString(16).slice(2, 10);
-    D.profiles.push({ id, name: preset.name.replace(/（.*/, ''), kind: preset.kind, base_url: preset.base_url, model: '', extra: {} });
-    for (const r of ['A', 'B']) D.readers[r] ||= id;
-    touched = true; draw();
-    $$('.prof').at(-1).scrollIntoView({ block: 'center' });
-  },
-  drop(el) { sync(); const [p] = D.profiles.splice(el.dataset.i, 1); for (const r in D.readers) if (D.readers[r] === p.id) D.readers[r] = null; touched = true; draw(); },
-  save: el => busy(el, async () => {
-    sync();
-    D = await api('/settings', { method: 'PUT', body: { profiles: D.profiles.map(clean), readers: D.readers, concurrency: D.concurrency } });
-    touched = false; draw(); toast('已保存', 'good');
-  }),
-  models: el => busy(el, async () => {
-    sync(); const i = el.dataset.i; say(i, '正在获取…', '');
-    try {
-      const { models } = await api('/settings/models', { body: { profile: clean(D.profiles[i]) } });
-      $('#m' + i).innerHTML = models.map(m => `<option value="${esc(m)}">`).join('');
-      say(i, `共 ${models.length} 个，点模型名输入框选择`, 'good');
-    } catch (e) { say(i, e.message, 'bad'); }
-  }),
-  test: el => busy(el, async () => {
-    sync(); const i = el.dataset.i; say(i, '正在让它认一张图…', '');
-    try {
-      const r = await api('/settings/test', { body: { profile: clean(D.profiles[i]) } });
-      say(i, r.ok ? `可以用，${r.seconds} 秒认出了 ${r.expected}` : `能连上，但没认出图里的 ${r.expected}，它回答「${r.got}」。换一个支持看图的模型`, r.ok ? 'good' : 'bad');
-    } catch (e) { say(i, e.message, 'bad'); }
+  step(b) { D.concurrency = Math.min(32, Math.max(1, D.concurrency + +b.dataset.d)); return save(); },
+  add(b) { const p = D.presets[b.dataset.i]; editor({ id: Math.random().toString(16).slice(2, 10), name: p.base_url ? p.name.replace(/（.*/, '') : '自定义服务', kind: p.kind, base_url: p.base_url, model: '', extra: {} }, true); },
+  edit: b => editor(D.profiles[b.dataset.i], false),
+  copy: async b => { await navigator.clipboard.writeText(b.dataset.text); toast('已复制', 'good'); },
+  rescan: b => busy(b, async () => { P = await api('/plugins'); draw(); toast(`找到 ${P.plugins.length} 个插件`); }),
+  plug: b => busy(b, async () => {
+    const on = b.getAttribute('aria-checked') !== 'true', p = P.plugins.find(x => x.id === b.dataset.id);
+    if (on && !await ask(`启用「${p.name}」？`, '插件是一段程序，能读到你的全部考试数据，也可能联网。请确认来源可信。', '启用')) return;
+    P = await api('/plugins/' + encodeURIComponent(p.id), { method: 'PUT', body: { enabled: on } });
+    D = await api('/settings'); draw(); toast(on ? '已启用' : '已停用', 'good');
   }),
 };

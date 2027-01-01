@@ -112,10 +112,20 @@ def template():
     d.text((90, 760), "11. 湿衣服放在通风的地方干得快，为什么？（4 分）", font=serif(26), fill="black")
     for y in (900, 985, 1070):
         d.line((110, y, 1130, y), fill=(150, 150, 150), width=2)
-    d.text((W / 2, 1400), "（答题卡到此结束）", font=serif(22), fill=(130, 130, 130), anchor="mm")
+    d.text((90, 1395), "考号填涂（两位）", font=serif(24), fill="black")
+    for c in range(2):
+        for r in range(10):
+            x, y = bubble(c, r)
+            d.rounded_rectangle((x - 17, y - 9, x + 17, y + 9), 8, outline=(90, 90, 90), width=2)
+            d.text((x, y), str(r), font=serif(13), fill=(120, 120, 120), anchor="mm")
     d.rectangle((90, 1180, 1150, 1330), outline=(170, 170, 170), width=2)
     d.text((110, 1195), "草稿区（不计分）", font=serif(21), fill=(130, 130, 130))
     return a, b
+
+
+def bubble(col, row):
+    """第 col 位、数字 row 的填涂中心。"""
+    return 350 + col * 60, 1394 + row * 30
 
 
 def arrow(d, p, q, color, width, at):
@@ -182,6 +192,9 @@ def paper(n, plan, pages, spots):
         spots[f"10.{i + 1}"] = (1, 140, 262 + i * 120, end, 322 + i * 120)
     end = max([write(b, rng, font, (130, 840 + i * 84), line, 46) for i, line in enumerate(C11[i11][0]) if line] or [500])
     spots["11.1"] = (1, 130, 834, end, 890 + 84 * (len(C11[i11][0]) - 1))
+    for c, digit in enumerate(f"{n + 1:02d}"):
+        x, y = bubble(c, int(digit))
+        ImageDraw.Draw(b).rounded_rectangle((x - 16 + rng.randint(-3, 3), y - 8, x + 16 + rng.randint(-3, 3), y + 8), 7, fill=(70, 70, 74))
     if n in (2, 8):
         write(b, rng, font, (140, 1240), "36÷0.5", 40)
     return [scan(x, rng) for x in (a, b)]
@@ -253,7 +266,7 @@ if __name__ == "__main__":
     regions = {"选择题": [box(0, 90, 625, 1150, 785)], "7": [box(0, 80, 880, 1160, 1030)], "8": [box(0, 80, 1080, 1160, 1230)],
                "9": [box(0, 80, 1346, 1160, 1715)], "10": [box(1, 80, 160, 1160, 560)], "11": [box(1, 80, 750, 1160, 1120)]}
     data = {"title": "物理随堂检测（演示）", "subject": "物理", "rubric": RUBRIC, "regions": regions, "masks": [box(0, 92, 187, 830, 260)],
-            "total": box(0, 930, 192, 1140, 256), "students": [{"id": f"D{i + 1:02d}", "name": f"演示{i + 1:02d}", "class_name": "示例班"} for i in range(len(PLAN))],
+            "total": box(0, 930, 192, 1140, 256), "number": box(1, 320, 1379, 440, 1679) | {"kind": "bubble", "digits": 2}, "students": [{"id": f"{i + 1:02d}", "name": f"演示{i + 1:02d}", "class_name": "示例班"} for i in range(len(PLAN))],
             "reads": {f"P{i + 1:03d}": reads(plan, spots[i], regions, random.Random(i)) for i, plan in enumerate(PLAN)}}
     with io.open(OUT / "demo.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)

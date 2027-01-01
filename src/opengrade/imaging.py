@@ -1,6 +1,8 @@
 """扫描件处理：PDF/图片转页、对齐到答题卡模板、按框切题、遮盖姓名区。"""
 import hashlib
 import io
+import os
+import uuid
 import zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -173,6 +175,11 @@ def pixels(box, size, pad=0.0):
             min(w, round((box["x"] + box["w"] + pad) * w)), min(h, round((box["y"] + box["h"] + pad) * h)))
 
 
+def private_areas(template):
+    """发给阅卷模型前要涂掉的区域：姓名区和考号区。"""
+    return template["masks"] + ([template["number"]] if template.get("number") else [])
+
+
 def crop(page_paths, boxes, masks=(), pad=0.006):
     """把一道题的一个或多个框切出来，竖着拼成一张图。masks 内的区域（姓名）先涂掉。"""
     parts = []
@@ -197,6 +204,21 @@ def shrink(img, side):
         img = img.copy()
         img.thumbnail((side, side), Image.LANCZOS)
     return img
+
+
+def place(exam, template_file, raw):
+    """把一页原图对齐后存进考试目录，返回试卷页记录。"""
+    with Image.open(raw) as src:
+        img, info = align(exam.dir / "template" / template_file, src.convert("RGB"))
+    content = to_jpg(img, 88)
+    name = f"{uuid.uuid4().hex[:12]}.jpg"
+    (exam.dir / "pages" / name).write_bytes(content)
+    return {"file": name, "key": digest(content), "raw": raw.relative_to(exam.dir).as_posix(), **info}
+
+
+def workers():
+    """对齐可以多核并行，留一个核给界面。"""
+    return max(1, min(6, (os.cpu_count() or 2) - 1))
 
 
 def digest(content):

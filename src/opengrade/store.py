@@ -28,10 +28,12 @@ CREATE TABLE IF NOT EXISTS marks(
   n INTEGER PRIMARY KEY AUTOINCREMENT, paper TEXT NOT NULL, point TEXT NOT NULL, box TEXT, created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS snapshots(version INTEGER PRIMARY KEY, digest TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
 """
+SCHEMA_VERSION = 1
+MIGRATIONS = {}  # {旧版本: 迁移函数(conn)}，只增不改；打开旧考试时先备份再逐级升级
 DEFAULTS = {
     "info": {"title": "", "subject": "", "reads": 2, "created": ""},
     "rubric": {"instruction": "", "questions": []},
-    "template": {"pages": [], "regions": {}, "masks": [], "total": None},
+    "template": {"pages": [], "regions": {}, "masks": [], "total": None, "number": None},
 }
 
 
@@ -66,6 +68,27 @@ class Exam:
         self.dir = (root or home()) / "exams" / exam_id
         if not (self.dir / "exam.db").is_file():
             raise NotFound("没有这场考试")
+        self._upgrade()
+
+    def _upgrade(self):
+        path = self.dir / "exam.db"
+        conn = sqlite3.connect(path, timeout=10)
+        try:
+            have = conn.execute("PRAGMA user_version").fetchone()[0]
+            if have > SCHEMA_VERSION:
+                raise ValueError("这场考试是用更新版本的 OpenGrade 建的，请先升级程序")
+            if have == SCHEMA_VERSION:
+                return
+            with sqlite3.connect(path.with_name(f"exam.v{have}.bak.db")) as backup:
+                conn.backup(backup)
+            backup.close()
+            while have < SCHEMA_VERSION:
+                with conn:
+                    MIGRATIONS[have](conn)
+                    have += 1
+                    conn.execute(f"PRAGMA user_version={have}")
+        finally:
+            conn.close()
 
     @classmethod
     def create(cls, title, subject="", reads=2, exam_id=None):
@@ -80,6 +103,7 @@ class Exam:
         with sqlite3.connect(folder / "exam.db") as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
+            db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         db.close()
         exam = cls(exam_id)
         exam.put("info", {"title": title, "subject": subject.strip(), "reads": reads, "created": now()})
@@ -279,7 +303,7 @@ class Exam:
 
 
 def parse_roster(name, content):
-    """名单文件：表头含「姓名」，可选「学号」「班级」；没有表头时按 学号,姓名,班级 读。"""
+    """名单文件：表头含「姓名」，可选「考号」「学号」「班级」；没有表头时按 学号,姓名,班级 读。两种号都有时用考号。"""
     import csv
     import io
 
@@ -296,6 +320,9 @@ def parse_roster(name, content):
     if "姓名" in rows[0]:
         head, rows = rows[0], rows[1:]
         at = {k: head.index(k) for k in ("学号", "姓名", "班级") if k in head}
+        number = next((k for k in ("考号", "准考证号", "考生号") if k in head), None)
+        if number:
+            at["学号"] = head.index(number)
     elif len(rows[0]) == 1:
         at = {"姓名": 0}
     else:

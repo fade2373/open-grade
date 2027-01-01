@@ -25,7 +25,7 @@ uvx --from git+https://github.com/fade2373/opengrade opengrade --demo
 
 1. **Rubric**: import from Excel, or let a model draft it from your answer key for you to check.
 2. **Answer sheet**: upload a blank sheet and drag one box per question.
-3. **Scans**: pages are automatically aligned to the blank sheet, including rotation, scale and upside-down pages. Doubtful ones are flagged.
+3. **Scans**: match papers to students in the way that fits your privacy needs: roster order, filled-in ID bubbles (fully offline), or AI reading of just the ID or name area. The roster itself is never sent. Pages are automatically aligned to the blank sheet, including rotation, scale and upside-down pages. Doubtful ones are flagged.
 4. **AI marking**: two independent readings, optional arbitration, resumable. Multiple-choice answers are only transcribed by the model and scored by code.
 5. **Review**: keyboard-first. Identical answers can be grouped and scored together.
 6. **Results**: Excel, item analysis, and annotated papers. Each mistake is circled where that student actually wrote it: the model points to the answer, and OpenGrade tightens the circle onto the handwriting by subtracting the blank sheet. The red marks can also be printed back onto the original papers.
@@ -47,7 +47,7 @@ uv sync && uv run opengrade --demo
 uv run pytest && uv run ruff check
 ```
 
-Python and FastAPI, with plain JavaScript and no build step. Adding an export or a model protocol takes one function or class; see [CONTRIBUTING](CONTRIBUTING.md).
+Python and FastAPI, with plain JavaScript and no build step. Almost everything is a plugin: exports, judges, student matching and model protocols all register the same way as the built-ins, and built-ins can be replaced. Tag your plugin repository `opengrade-plugin`. See [plugin development](docs/插件开发.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 

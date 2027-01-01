@@ -6,7 +6,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 
-from . import annotate, imaging, merge, providers
+from . import annotate, api, imaging, merge, plugins, providers
 from . import rubric as rb
 from .store import now
 
@@ -138,7 +138,11 @@ def parse_json(text):
 
 def parse_answer(question, points, text):
     data = parse_json(text)
-    rows = data.get("points") if isinstance(data, dict) else None
+    return check_rows(question, points, data.get("points") if isinstance(data, dict) else None)
+
+
+def check_rows(question, points, rows):
+    """模型和插件判读器的结果都从这里过，格式和分档一样严。"""
     if not isinstance(rows, list):
         raise BadAnswer("缺少 points 列表")
     by_id = {str(r.get("id")): r for r in rows if isinstance(r, dict)}
@@ -152,12 +156,16 @@ def question_image(exam, template, paper, question, masked=True):
     if not boxes:
         raise imaging.ImageError(f"第 {question['id']} 题还没有在答题卡上画框")
     paths = [exam.dir / "pages" / g["file"] for g in paper["pages"]]
-    return imaging.crop(paths, boxes, template["masks"] if masked else ())
+    return imaging.crop(paths, boxes, imaging.private_areas(template) if masked else ())
 
 
 def judge(exam, st, profile, paper, question, points, reader, client=None, stop=None):
     """判一份试卷的一道题。返回 (判读列表, 用量)。格式不合格会带着错误原因再问一次。"""
-    img = imaging.to_jpg(imaging.shrink(question_image(exam, st["template"], paper, question), MAX_IMAGE_SIDE))
+    shot = question_image(exam, st["template"], paper, question)
+    if profile["kind"] == "plugin":
+        rows = plugins.registry.get("judge", profile["plugin"])["run"](api.Ctx(exam, st, reader=reader), paper, question, points, shot)
+        return check_rows(question, points, rows), {"input": 0, "output": 0}
+    img = imaging.to_jpg(imaging.shrink(shot, MAX_IMAGE_SIDE))
     prompt = question_prompt(st["rubric"], question, points)
     system = SYSTEM
     if reader == "C":
@@ -300,12 +308,13 @@ def run(exam, readers, questions=None, papers=None, force=False, judge_fn=judge)
                     rows, usage = judge_fn(exam, st, chosen[reader], paper, question, points, reader, client, job.stop)
                     exam.add_reads(finish(exam, st, paper, question, rows, reader=reader, model=chosen[reader]["model"], batch=batch))
                     job.tick(usage=usage)
-                except (providers.ProviderError, BadAnswer, imaging.ImageError, OSError) as exc:
+                    plugins.emit("reads.saved", exam, paper=paper["id"], question=question["id"], reader=reader)
+                except Exception as exc:  # 一处失败不影响其余；记录下来，可以补判
                     if getattr(exc, "fatal", False):
                         fatal.append(exc)
                     if not job.stop.is_set():
                         job.tick(error=f"{paper['id']} 第 {question['id']} 题：{exc}")
-            online = judge_fn is judge
+            online = judge_fn is judge and chosen[reader]["kind"] != "plugin"
             with (providers.http_client(chosen[reader], settings["concurrency"] + 2) if online else nullcontext()) as client:
                 with ThreadPoolExecutor(settings["concurrency"]) as pool:
                     list(pool.map(lambda t, c=client: one(t, c), tasks))

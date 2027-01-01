@@ -1,4 +1,5 @@
 // 公用小工具：请求、弹窗、提示、事件分发。没有框架，也没有构建步骤。
+export * from './ui.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -42,7 +43,12 @@ export const ask = (title, text, ok = '确定', danger = false) => new Promise(d
   const d = dialog(`<h2>${esc(title)}</h2><p class="pre">${esc(text)}</p><footer><button data-close>取消</button><button class="${danger ? 'danger' : 'primary'}" id="askOk">${esc(ok)}</button></footer>`, 'small');
   let yes = false;
   $('#askOk').onclick = () => { yes = true; d.close(); };
-  d.addEventListener('close', () => done(yes), { once: true });
+  const closed = () => { // 上一个弹窗的 close 事件可能迟到，这时新弹窗还开着，不能当成取消
+    if (d.open) return;
+    d.removeEventListener('close', closed);
+    done(yes);
+  };
+  d.addEventListener('close', closed);
 });
 export const pick = (accept, multiple = false) => new Promise(done => {
   const i = Object.assign(document.createElement('input'), { type: 'file', accept, multiple });

@@ -1,4 +1,6 @@
 import json
+import os
+import shutil
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -14,9 +16,31 @@ def client(tmp_path, monkeypatch):
         yield c
 
 
+@pytest.fixture(autouse=True)
+def clean_plugins():
+    yield
+    from opengrade import plugins
+    for pid in list(plugins._loaded):
+        plugins.disable(pid)
+
+
 @pytest.fixture
-def demo_id(client):
-    return client.post("/api/demo").json()["id"]
+def demo_id(client, demo_master):
+    """复制一份现成的演示考试，比每个测试都重建快得多。"""
+    from opengrade.store import home
+    shutil.copytree(demo_master, home() / "exams" / demo_master.name)
+    return demo_master.name
+
+
+@pytest.fixture(scope="session")
+def demo_master(tmp_path_factory):
+    from opengrade import demo
+    before = os.environ.get("OPENGRADE_HOME")
+    os.environ["OPENGRADE_HOME"] = str(tmp_path_factory.mktemp("master"))
+    try:
+        return demo.create().dir
+    finally:
+        os.environ.pop("OPENGRADE_HOME") if before is None else os.environ.update(OPENGRADE_HOME=before)
 
 
 class FakeModel:

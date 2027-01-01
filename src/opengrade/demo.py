@@ -1,6 +1,7 @@
 """内置演示考试。题目、学生、笔迹全部合成；判读结果预先写好，不联网、不花钱。"""
 import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from importlib.resources import files
 
 from . import grading, imaging, merge
@@ -29,17 +30,14 @@ def create():
         name = f"t{uuid.uuid4().hex[:10]}.jpg"
         imaging.save_jpg(img, exam.dir / "template" / name, 90)
         pages.append({"file": name, "w": img.width, "h": img.height, "mm": mm})
-    exam.put("template", {"pages": pages, "regions": d["regions"], "masks": d["masks"], "total": d["total"]})
+    exam.put("template", {"pages": pages, "regions": d["regions"], "masks": d["masks"], "total": d["total"], "number": d["number"]})
     exam.set_students(d["students"])
-    done = []
+    raws = []
     for i, (img, _) in enumerate(imaging.pages_of("s.pdf", (DATA / "scans.pdf").read_bytes())):
-        raw = f"originals/demo{i:03d}.jpg"
-        imaging.save_jpg(img, exam.dir / raw)
-        aligned, info = imaging.align(exam.dir / "template" / pages[i % 2]["file"], img)
-        content = imaging.to_jpg(aligned)
-        name = f"{uuid.uuid4().hex[:12]}.jpg"
-        (exam.dir / "pages" / name).write_bytes(content)
-        done.append({"file": name, "key": imaging.digest(content), "raw": raw, **info})
+        raws.append(exam.dir / "originals" / f"demo{i:03d}.jpg")
+        imaging.save_jpg(img, raws[-1])
+    with ThreadPoolExecutor(imaging.workers()) as pool:
+        done = list(pool.map(lambda x: imaging.place(exam, pages[x[0] % 2]["file"], x[1]), enumerate(raws)))
     ids = exam.add_papers([done[i:i + 2] for i in range(0, len(done), 2)])
     exam.assign({pid: s["id"] for pid, s in zip(ids, d["students"])})
     for reader in "AB":
