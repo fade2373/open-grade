@@ -80,7 +80,7 @@ async function test(id) {
 /* ---------- 插件 ---------- */
 function plugins() {
   return `${P.plugins.length ? `<div class="rowsx">${P.plugins.map(p => `<div><b>${esc(p.name)}</b><span>${esc(p.about || '作者没写说明')}${p.error ? `<em class="warn">${esc(p.error)}</em>` : ''}</span><button class="switch" role="switch" aria-checked="${p.enabled}" aria-label="启用${esc(p.name)}" data-act="plug" data-id="${esc(p.id)}"></button></div>`).join('')}</div>` : `<div class="ask"><h1>还没有插件</h1><p>把插件文件放进文件夹，再点刷新</p></div>`}
-    <div class="row"><button data-act="copy" data-text="${esc(P.folder)}">复制文件夹位置</button><button data-act="rescan">刷新</button><a class="btn link" href="https://github.com/fade2373/opengrade/blob/main/docs/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91.md" target="_blank" rel="noreferrer">自己写一个</a></div>`;
+    <div class="row"><button data-act="copy" data-text="${esc(P.folder)}">复制文件夹位置</button><button data-act="rescan">刷新</button><a class="btn link" href="https://github.com/fade2373/open-grade/blob/main/docs/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91.md" target="_blank" rel="noreferrer">自己写一个</a></div>`;
 }
 export const actions = {
   step(b) { D.concurrency = Math.min(32, Math.max(1, D.concurrency + +b.dataset.d)); return save(); },

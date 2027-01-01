@@ -11,7 +11,7 @@
 
 ```bash
 uv sync
-uv run opengrade --demo --data ./data   # 用单独的数据目录，别动自己的真实考试
+uv run open-grade --demo --data ./data   # 用单独的数据目录，别动自己的真实考试
 uv run pytest
 uv run ruff check
 ```
@@ -23,7 +23,7 @@ uv run ruff check
 
 ## 先看能不能写成插件
 
-加导出、判读器、认学生的办法、模型协议，都可以写成插件，放在你自己的仓库里，不用等合并。给仓库加上 `opengrade-plugin` 标签，大家就能搜到。写法见 [插件开发](docs/插件开发.md)，现成的例子在 [`examples/plugins`](examples/plugins)。
+加导出、判读器、认学生的办法、模型协议，都可以写成插件，放在你自己的仓库里，不用等合并。给仓库加上 `open-grade-plugin` 标签，大家就能搜到。写法见 [插件开发](docs/插件开发.md)，现成的例子在 [`examples/plugins`](examples/plugins)。
 
 觉得大多数老师都用得上，再提 PR 收进来。官方自带的功能并不比社区插件高一等。
 

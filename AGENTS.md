@@ -25,10 +25,10 @@ OpenGrade 是本机运行的 AI 阅卷台。动手前先读 [架构说明](docs/
 
 ```bash
 uv sync
-uv run opengrade --demo --data ./data    # 用单独的数据目录，别碰真实考试
+uv run open-grade --demo --data ./data    # 用单独的数据目录，别碰真实考试
 uv run pytest -q tests/test_core.py      # 先跑相关的
 uv run pytest -q && uv run ruff check
-uv run opengrade plugin check examples/plugins/成绩条.py
+uv run open-grade plugin check examples/plugins/成绩条.py
 ```
 
 测试用本机假模型，走真实 HTTP，不联网也不花钱。修 bug 先写能复现的测试。

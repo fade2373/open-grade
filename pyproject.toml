@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "opengrade"
+name = "open-grade"
 version = "0.1.0"
 description = "OpenGrade 开源阅卷台：本地运行、接任意视觉大模型、教师终审的开源 AI 阅卷工作台"
 readme = "README.md"
@@ -32,11 +32,12 @@ dependencies = [
 ]
 
 [project.scripts]
+open-grade = "opengrade.cli:main"
 opengrade = "opengrade.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/fade2373/opengrade"
-Issues = "https://github.com/fade2373/opengrade/issues"
+Homepage = "https://github.com/fade2373/open-grade"
+Issues = "https://github.com/fade2373/open-grade/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.5"]

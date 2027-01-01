@@ -1,6 +1,6 @@
 # 用外部 Agent 阅卷
 
-最省事的办法是把 [`skills/opengrade`](../skills/opengrade/SKILL.md) 装给你的 Agent，它会自己操作全流程。下面是手动办法。
+最省事的办法是把 [`skills/open-grade`](../skills/open-grade/SKILL.md) 装给你的 Agent，它会自己操作全流程。下面是手动办法。
 
 没有 API 密钥，但有 Claude Code、Codex 或其他能看图的 Agent，可以这样用。
 

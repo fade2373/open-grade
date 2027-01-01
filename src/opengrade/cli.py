@@ -1,4 +1,4 @@
-"""命令行入口：opengrade [--port 8765] [--data 目录]"""
+"""命令行入口：open-grade [--port 8765] [--data 目录]"""
 import argparse
 import os
 import secrets
@@ -29,7 +29,7 @@ def main(argv=None):
     if argv[:1] == ["plugin"]:
         from . import plugin_cli
         return plugin_cli.main(argv[1:])
-    parser = argparse.ArgumentParser(prog="opengrade", description="OpenGrade 阅卷台。写插件请看 opengrade plugin --help")
+    parser = argparse.ArgumentParser(prog="open-grade", description="OpenGrade 阅卷台。写插件请看 open-grade plugin --help")
     parser.add_argument("--host", default="127.0.0.1", help="默认只允许本机访问；填 0.0.0.0 时局域网可访问，并自动启用访问口令")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--data", help="数据目录，默认为用户目录下的 OpenGrade数据")

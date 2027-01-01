@@ -1,5 +1,5 @@
 ---
-name: opengrade
+name: open-grade
 description: 操作本机的 OpenGrade 阅卷台，帮老师从答案和扫描件一路做到成绩。用户提到 OpenGrade、用 AI 改卷、阅卷、批改答题卡、判主观题、导出批注卷时使用。
 ---
 
@@ -17,7 +17,7 @@ OpenGrade 在老师电脑上运行，默认地址 `http://127.0.0.1:8765`。页�
 ## 开始
 
 ```bash
-curl -s http://127.0.0.1:8765/api/health || opengrade --no-open &   # 没开就启动
+curl -s http://127.0.0.1:8765/api/health || open-grade --no-open &   # 没开就启动
 BASE=http://127.0.0.1:8765/api
 curl -s $BASE/exams                                                  # 已有的考试
 ```

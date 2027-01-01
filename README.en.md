@@ -18,7 +18,7 @@ Answers on which both readings agree are totalled. Disagreements, illegible answ
 No API key needed. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 
 ```bash
-uvx --from git+https://github.com/fade2373/opengrade opengrade --demo
+uvx --from git+https://github.com/fade2373/open-grade open-grade --demo
 ```
 
 ## What it does
@@ -44,11 +44,11 @@ AI makes mistakes, and two readings can agree on the same mistake. Trial it on a
 ## Development
 
 ```bash
-uv sync && uv run opengrade --demo
+uv sync && uv run open-grade --demo
 uv run pytest && uv run ruff check
 ```
 
-Python and FastAPI, with plain JavaScript and no build step. Almost everything is a plugin: exports, judges, student matching and model protocols all register the same way as the built-ins, and built-ins can be replaced. Tag your plugin repository `opengrade-plugin`. See [plugin development](docs/插件开发.md) and [AGENTS.md](AGENTS.md).
+Python and FastAPI, with plain JavaScript and no build step. Almost everything is a plugin: exports, judges, student matching and model protocols all register the same way as the built-ins, and built-ins can be replaced. Tag your plugin repository `open-grade-plugin`. See [plugin development](docs/插件开发.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 

@@ -1,4 +1,4 @@
-"""opengrade plugin new|check|list：写插件用的脚手架和自检。"""
+"""open-grade plugin new|check|list：写插件用的脚手架和自检。"""
 import argparse
 import os
 import re
@@ -34,12 +34,12 @@ def new(name):
     from .plugins import folder
     slug = re.sub(r"\W+", "_", name).strip("_")
     if not slug:
-        raise SystemExit("请给插件起个名字，例如：opengrade plugin new 成绩条")
+        raise SystemExit("请给插件起个名字，例如：open-grade plugin new 成绩条")
     path = folder() / f"{slug}.py"
     if path.exists():
         raise SystemExit(f"已经有了：{path}")
     path.write_text(TEMPLATE.format(name=name, slug=slug), "utf-8")
-    print(f"建好了：{path}\n\n1. 编辑它\n2. 自检：opengrade plugin check \"{path}\"\n3. 在「设置 → 插件」里启用")
+    print(f"建好了：{path}\n\n1. 编辑它\n2. 自检：open-grade plugin check \"{path}\"\n3. 在「设置 → 插件」里启用")
 
 
 def check(target, online=False):
@@ -110,7 +110,7 @@ def check(target, online=False):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(prog="opengrade plugin", description="写插件用的工具")
+    parser = argparse.ArgumentParser(prog="open-grade plugin", description="写插件用的工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("new", help="在插件目录里建一个模板")
     a.add_argument("name")

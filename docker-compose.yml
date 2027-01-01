@@ -1,6 +1,6 @@
 # 启动后用 docker compose logs 查看带口令的访问地址
 services:
-  opengrade:
+  open-grade:
     build: .
     ports:
       - "127.0.0.1:8765:8765"

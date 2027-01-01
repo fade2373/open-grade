@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.png" alt="OpenGrade：AI 判两遍，有分歧的才找你；错在哪，就圈在哪" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/fade2373/opengrade/actions/workflows/ci.yml"><img src="https://github.com/fade2373/opengrade/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/fade2373/open-grade/actions/workflows/ci.yml"><img src="https://github.com/fade2373/open-grade/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-2B59E0" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/许可-非商用-D92D23" alt="PolyForm Noncommercial"></a>
   <img src="https://img.shields.io/badge/数据-只在本机-10734D" alt="数据只在本机">
@@ -9,7 +9,7 @@
 
 <p align="center"><b>一位一线老师抛出来的砖，等大家一起打磨成玉。</b><br>扫描答题卡，AI 独立判两遍，有分歧的才来找你，最后把错处圈在每个人的卷子上。</p>
 
-<p align="center"><a href="#一分钟看懂">看演示</a> · <a href="#安装和启动">安装</a> · <a href="#六步改完一场考试">怎么用</a> · <a href="https://github.com/fade2373/opengrade/releases/latest">介绍视频</a> · <a href="#一起打磨">参与共创</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="#一分钟看懂">看演示</a> · <a href="#安装和启动">安装</a> · <a href="#六步改完一场考试">怎么用</a> · <a href="https://github.com/fade2373/open-grade/releases/latest">介绍视频</a> · <a href="#一起打磨">参与共创</a> · <a href="README.en.md">English</a></p>
 
 ---
 
@@ -29,7 +29,7 @@ OpenGrade 里有两支笔：
 **先看演示，不需要密钥，也不花钱。** 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后运行一行命令：
 
 ```bash
-uvx --from git+https://github.com/fade2373/opengrade opengrade --demo
+uvx --from git+https://github.com/fade2373/open-grade open-grade --demo
 ```
 
 浏览器会自动打开一场演示考试：12 份虚构答卷，两阅已经判好，可以直接上手复核。
@@ -48,7 +48,7 @@ macOS 提示“无法验证开发者”时，右键点文件，选“打开”�
 <summary><b>Docker</b></summary>
 
 ```bash
-git clone https://github.com/fade2373/opengrade && cd opengrade
+git clone https://github.com/fade2373/open-grade && cd open-grade
 mkdir -p data && docker compose up -d && docker compose logs   # 日志里有带口令的访问地址
 ```
 
@@ -127,7 +127,7 @@ Linux 上如果提示没有写入权限，运行 `sudo chown 1000 data`。
 
 一阅和二阅用两家不同的模型，更容易互相查出错误。
 
-**没有密钥也能用。** 让 Claude Code、Codex 这类能看图的 Agent 来判。把 [`skills/opengrade`](skills/opengrade/SKILL.md) 装给它，说一句“用 OpenGrade 改这叠卷子”，它就知道每一步怎么做，最后把要定的交给你。也可以手动 [导出任务包](docs/外部Agent阅卷.md)。
+**没有密钥也能用。** 让 Claude Code、Codex 这类能看图的 Agent 来判。把 [`skills/open-grade`](skills/open-grade/SKILL.md) 装给它，说一句“用 OpenGrade 改这叠卷子”，它就知道每一步怎么做，最后把要定的交给你。也可以手动 [导出任务包](docs/外部Agent阅卷.md)。
 
 ## 怎么知道哪份卷子是谁的
 
@@ -163,8 +163,8 @@ OpenGrade 是一线老师做的一块砖，抛出来，是想引来更多的玉�
 
 **不会写代码也能帮大忙：**
 
-- 说说你平时怎么改卷、卡在哪一步 → [提建议](https://github.com/fade2373/opengrade/issues/new?template=feature.yml)
-- 告诉我们哪种答题卡对不准、哪类题总判错 → [报告问题](https://github.com/fade2373/opengrade/issues/new?template=bug.yml)
+- 说说你平时怎么改卷、卡在哪一步 → [提建议](https://github.com/fade2373/open-grade/issues/new?template=feature.yml)
+- 告诉我们哪种答题卡对不准、哪类题总判错 → [报告问题](https://github.com/fade2373/open-grade/issues/new?template=bug.yml)
 - **请不要上传真实学生的答卷、姓名或成绩**
 
 **会写代码，先写个插件：**
@@ -180,7 +180,7 @@ def setup(og):
         return "\n".join(f"{r['name']},{r['low'] if not r['pending'] else '未定'}" for r in ctx.results()["rows"])
 ```
 
-`opengrade plugin new 名字` 生成模板，`opengrade plugin check 文件` 自检。写好后给仓库加上 [`opengrade-plugin`](https://github.com/topics/opengrade-plugin) 标签，大家就能搜到。详见 [插件开发](docs/插件开发.md)。
+`open-grade plugin new 名字` 生成模板，`open-grade plugin check 文件` 自检。写好后给仓库加上 [`open-grade-plugin`](https://github.com/topics/open-grade-plugin) 标签，大家就能搜到。详见 [插件开发](docs/插件开发.md)。
 
 **这些活也等人来接：**
 
@@ -195,8 +195,8 @@ def setup(og):
 | 判分准确率的公开评测集（合成或已授权数据） | `tools/` | ★★★ |
 
 ```bash
-git clone https://github.com/fade2373/opengrade && cd opengrade
-uv sync && uv run opengrade --demo      # 启动
+git clone https://github.com/fade2373/open-grade && cd open-grade
+uv sync && uv run open-grade --demo      # 启动
 uv run pytest && uv run ruff check      # 检查，用本机假模型，不花钱
 ```
 

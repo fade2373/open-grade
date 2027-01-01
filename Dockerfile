@@ -7,4 +7,4 @@ RUN useradd -m grader && mkdir /data && chown grader /data
 USER grader
 VOLUME /data
 EXPOSE 8765
-CMD ["opengrade", "--host", "0.0.0.0", "--no-open", "--data", "/data"]
+CMD ["open-grade", "--host", "0.0.0.0", "--no-open", "--data", "/data"]
