@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenGrade 一起共创的 AI 阅卷台</title>
+<meta name="description" content="在自己电脑上运行的 AI 阅卷台：AI 判两遍，有分歧的才找老师，错在哪就圈在哪，改完就能讲。">
+<meta property="og:title" content="OpenGrade 一起共创的 AI 阅卷台"><meta property="og:description" content="在自己电脑上运行的 AI 阅卷台：AI 判两遍，有分歧的才找老师，错在哪就圈在哪，改完就能讲。">
+<link rel="alternate" hreflang="zh" href="./"><link rel="alternate" hreflang="en" href="en/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div class="in"><a class="brand" href="./"><img src="logo.svg" alt="">OpenGrade</a><a class="hide" href="#film">介绍视频</a><a href="en/">English</a><a class="hide" href="https://gitee.com/fade2373/open-grade">Gitee</a><a href="https://github.com/fade2373/open-grade">GitHub</a></div></header>
+<main>
+<section class="hero"><div class="in"><div><h1>AI 判两遍，<br>有分歧的才找你</h1><p class="lead">扫描全班的卷子，AI 独立判两遍。一样的就过，不一样的你看一眼字迹，按个数字。最后的分，永远由老师定。</p><div class="row"><a class="btn main" href="#start">装来试试</a><a class="btn" href="https://github.com/fade2373/open-grade">GitHub</a></div></div>
+<div class="desk" aria-label="试一试复核"><div class="shot"><div class="pic"><img alt="学生的作答"><i class="hi"></i><svg viewBox="0 0 100 100" aria-hidden="true"><ellipse pathLength="1"/></svg><span class="off"></span></div></div>
+<div class="reads"><div class="a"><b>一阅<i></i></b><span></span></div><div class="b"><b>二阅<i></i></b><span></span></div></div><div class="keys" role="status"></div></div></div></section>
+<section><div class="in"><div class="head"><h2>六步改完一场考试</h2></div><ol class="steps"><li><em>1</em><h3>填标准</h3><p>选择题点一点；其他题上传答案，AI 整理好你过一遍</p></li><li><em>2</em><h3>圈一次题</h3><p>在空白答题卡上拖框，全班通用</p></li><li><em>3</em><h3>放扫描件</h3><p>歪的、倒的自动摆正，姓名自动对上</p></li><li><em>4</em><h3>让 AI 判</h3><p>先试 5 份，满意再判全部</p></li><li><em>5</em><h3>你来定</h3><p>只看有分歧的，写得一样的一次定完</p></li><li><em>6</em><h3>出成绩</h3><p>成绩表、批注卷、课堂讲评</p></li></ol></div></section>
+<section><div class="in pair"><div><h2>错在哪，就圈在哪</h2><p class="lead">每个人写字的位置都不一样。AI 先找到作答，再把圈收紧到笔迹上，打叉、写扣分。红字还能单独导出，直接套印回原卷。</p></div><div class="paper"><img loading="lazy" src="zh/marked.jpg" alt="错在哪，就圈在哪"></div></div></section>
+<section><div class="in"><div class="head"><h2>改完就能讲</h2><p class="lead">导出一个网页，拷到教室不联网也能放。先看学生真实的错法，再揭晓答案，默认不出现姓名。下面就是真的，按方向键翻翻看。</p></div><iframe class="slides" loading="lazy" src="zh/lesson.html#5" title="改完就能讲" allowfullscreen></iframe></div></section>
+<section id="film"><div class="in"><div class="head"><h2>46 秒看完全程</h2></div><video class="film" controls preload="none" poster="zh/poster.jpg" src="media/intro.mp4"></video></div></section>
+<section><div class="in facts"><div><h3>数据在你自己电脑上</h3><p>没有我们的服务器，没有统计上报。发给 AI 的只有题目小图，姓名先涂掉。</p></div><div><h3>模型你来选</h3><p>通义千问、豆包、Kimi、Claude、GPT，或者完全不联网的本机模型。没有密钥也能让 Agent 来判。</p></div><div><h3>什么都能换</h3><p>导出、判读、认学生都是插件。加新的、替换自带的，都不用改本仓库。</p></div></div></section>
+<section id="start"><div class="in"><h2>一行命令，先看演示</h2><p class="lead">不用密钥。演示卷的题目、学生和笔迹都是虚构的。</p><div class="code"><pre>uvx --from git+https://github.com/fade2373/open-grade open-grade --demo</pre><button data-copy>复制</button></div><p class="lead">需要先装 <a href="https://docs.astral.sh/uv/">uv</a>。Windows 和 Mac 也可以下载后双击启动，<a href="https://gitee.com/fade2373/open-grade#安装和启动">看安装说明</a>。</p></div></section>
+<section><div class="in"><div class="head"><h2>这只是一块砖</h2><p class="lead">一位一线老师抛出来的，想等来大家的玉。</p></div><div class="join"><a href="https://github.com/fade2373/open-grade/issues/new?template=feature.yml"><h3>我是老师</h3><p>说说你怎么改卷，卡在哪一步</p></a><a href="https://github.com/fade2373/open-grade/blob/main/docs/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91.md"><h3>我会写代码</h3><p>写个插件，或者一起修骨架</p></a><a href="https://github.com/fade2373/open-grade/blob/main/CONTRIBUTING.md"><h3>我会外语</h3><p>翻译一个文件，就多一种语言</p></a></div></div></section>
+</main>
+<footer><div class="in"><span>源码公开，不可商用。AI 会出错，分数以老师为准。</span><a href="https://github.com/fade2373/open-grade">GitHub</a><a href="https://gitee.com/fade2373/open-grade">Gitee</a><a href="https://github.com/fade2373/open-grade/blob/main/LICENSE">许可</a></div></footer>
+<script type="application/json" id="data">{"items": [{"img": "zh/q1.jpg", "box": [0.1768, 0.5024, 0.089, 0.2762], "max": 2, "levels": [0, 2], "a": [0, "没有写出液化"], "b": [2, "表述接近标准，从宽给分"], "size": [1100, 172]}, {"img": "zh/q2.jpg", "box": [0.1768, 0.4848, 0.076, 0.2411], "max": 2, "levels": [0, 2], "a": [2, "写出液化"], "b": [0, "没有达到判据要求"], "size": [1100, 172]}, {"img": "zh/q3.jpg", "box": [0.0536, 0.4504, 0.2273, 0.1726], "max": 4, "levels": [0, 2, 4], "a": [null, "“吹走”能不能算空气流动，标准没写"], "b": [0, "只答出其中一点或没有答到要点"], "size": [1100, 236]}], "t": {"ask": "两遍不一样，你给几分？", "unit": "分", "circled": "定了，错处也圈好了", "full": "定了，满分", "next": "下一份", "again": "再来一遍", "copied": "已复制"}}</script>
+<script type="module" src="site.js"></script>
+</body>
+</html>

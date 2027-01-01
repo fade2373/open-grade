@@ -13,3 +13,4 @@ data/
 settings.json
 .env
 uv.lock
+site/media/
