@@ -1,0 +1,245 @@
+"""模型接入。两种协议覆盖绝大多数服务：OpenAI 兼容接口、Anthropic 接口。
+
+不预设模型名（更新太快），由界面向服务商拉取列表。密钥只存本机 settings.json，不回传给页面。
+"""
+import base64
+import ipaddress
+import json
+import os
+import random
+import threading
+import time
+from urllib.parse import urlsplit
+
+import httpx
+
+from .store import home
+
+PRESETS = [
+    {"name": "阿里云百炼（通义千问）", "kind": "openai", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
+    {"name": "火山方舟（豆包）", "kind": "openai", "base_url": "https://ark.cn-beijing.volces.com/api/v3"},
+    {"name": "智谱", "kind": "openai", "base_url": "https://open.bigmodel.cn/api/paas/v4"},
+    {"name": "月之暗面（Kimi）", "kind": "openai", "base_url": "https://api.moonshot.cn/v1"},
+    {"name": "硅基流动", "kind": "openai", "base_url": "https://api.siliconflow.cn/v1"},
+    {"name": "OpenAI", "kind": "openai", "base_url": "https://api.openai.com/v1"},
+    {"name": "Google Gemini", "kind": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai"},
+    {"name": "Anthropic（Claude）", "kind": "anthropic", "base_url": "https://api.anthropic.com"},
+    {"name": "OpenRouter", "kind": "openai", "base_url": "https://openrouter.ai/api/v1"},
+    {"name": "Ollama（本机，数据不出电脑）", "kind": "openai", "base_url": "http://127.0.0.1:11434/v1"},
+    {"name": "其他 OpenAI 兼容服务", "kind": "openai", "base_url": ""},
+]
+DEFAULT_SETTINGS = {"profiles": [], "readers": {"A": None, "B": None, "C": None}, "concurrency": 4}
+LOCK = threading.Lock()
+
+
+class ProviderError(Exception):
+    """fatal=True 表示换下一份也没用（密钥错、模型名错、欠费），整轮应当停下。"""
+
+    def __init__(self, message, fatal=False):
+        super().__init__(message)
+        self.fatal = fatal
+
+
+# ---------- 设置 ----------
+
+def load_settings():
+    path = home() / "settings.json"
+    data = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    return json.loads(json.dumps(DEFAULT_SETTINGS)) | data
+
+
+def save_settings(data):
+    path = home() / "settings.json"
+    tmp = path.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def public_settings():
+    data = load_settings()
+    data["profiles"] = [{k: v for k, v in p.items() if k != "api_key"} | {"has_key": bool(p.get("api_key"))} for p in data["profiles"]]
+    return data | {"presets": PRESETS}
+
+
+def clean_profile(p, old=None):
+    url = str(p.get("base_url") or "").strip().rstrip("/")
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username:
+        raise ValueError("接口地址要以 http:// 或 https:// 开头")
+    if p.get("kind") not in ADAPTERS:
+        raise ValueError(f"接口类型只能是 {'、'.join(ADAPTERS)}")
+    extra = p.get("extra") or {}
+    if not isinstance(extra, dict):
+        raise ValueError("附加参数要写成 JSON 对象")
+    key = str(p.get("api_key") or "").strip()
+    if not key and old:
+        # 换了主机就不沿用旧密钥，防止把密钥发到另一个地址
+        key = old.get("api_key", "") if urlsplit(old["base_url"]).netloc == parts.netloc else ""
+    return {"id": p["id"], "name": str(p.get("name") or "未命名").strip()[:40], "kind": p["kind"], "base_url": url,
+            "model": str(p.get("model") or "").strip(), "api_key": key, "extra": extra}
+
+
+def profile(pid):
+    found = next((p for p in load_settings()["profiles"] if p["id"] == pid), None)
+    if not found:
+        raise ProviderError("还没有给这一阅选模型，请先到「模型设置」配置", fatal=True)
+    return found
+
+
+# ---------- 请求 ----------
+
+def http_client(p, connections=10):
+    """外网服务沿用系统代理；本机和局域网里的模型直连，避免被代理拦住。"""
+    host = urlsplit(p["base_url"]).hostname or ""
+    try:
+        direct = ipaddress.ip_address(host).is_private
+    except ValueError:
+        direct = host == "localhost" or host.endswith(".local")
+    return httpx.Client(timeout=httpx.Timeout(180, connect=15), limits=httpx.Limits(max_connections=connections), trust_env=not direct)
+
+
+class OpenAI:
+    """OpenAI 兼容接口。要接新的协议，照这个类写一个，登记到 ADAPTERS 就行。"""
+
+    @staticmethod
+    def headers(p):
+        return {"Authorization": f"Bearer {p['api_key']}"} if p.get("api_key") else {}
+
+    @staticmethod
+    def models_url(p):
+        return p["base_url"] + "/models"
+
+    @staticmethod
+    def request(p, system, text, images):
+        """返回 (地址, 请求体)。images 是 base64 的 JPEG。"""
+        content = [{"type": "text", "text": text}] + [
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + d}} for d in images]
+        return p["base_url"] + "/chat/completions", {
+            "model": p["model"], "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
+
+    @staticmethod
+    def parse(data):
+        """返回 (文本, 是否被截断, 用量)。"""
+        choice, usage = data["choices"][0], data.get("usage") or {}
+        text = choice["message"].get("content") or ""
+        if isinstance(text, list):
+            text = "".join(x.get("text", "") for x in text if isinstance(x, dict))
+        return text, choice.get("finish_reason") == "length", {"input": usage.get("prompt_tokens") or 0, "output": usage.get("completion_tokens") or 0}
+
+
+class Anthropic:
+    @staticmethod
+    def headers(p):
+        return {"x-api-key": p.get("api_key", ""), "anthropic-version": "2023-06-01"}
+
+    @staticmethod
+    def models_url(p):
+        return p["base_url"].removesuffix("/v1") + "/v1/models?limit=100"
+
+    @staticmethod
+    def request(p, system, text, images):
+        content = [{"type": "text", "text": text}] + [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": d}} for d in images]
+        return p["base_url"].removesuffix("/v1") + "/v1/messages", {
+            "model": p["model"], "max_tokens": 8000, "system": system, "messages": [{"role": "user", "content": content}]}
+
+    @staticmethod
+    def parse(data):
+        usage = data.get("usage") or {}
+        text = "".join(b["text"] for b in data["content"] if b["type"] == "text")
+        used = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        return text, data.get("stop_reason") == "max_tokens", {"input": used, "output": usage.get("output_tokens") or 0}
+
+
+ADAPTERS = {"openai": OpenAI, "anthropic": Anthropic}
+
+
+def _explain(r):
+    try:
+        body = r.json()
+        err = body.get("error", body) if isinstance(body, dict) else body
+        detail = err.get("message") if isinstance(err, dict) else str(err)
+    except ValueError:
+        detail = r.text
+    hint = {400: "请求被拒绝，可能是模型不支持看图", 401: "密钥不对", 402: "账户余额不足", 403: "没有权限用这个模型",
+            404: "接口地址或模型名不对", 413: "图片太大", 429: "请求太频繁或额度用完"}.get(r.status_code, "服务出错")
+    return f"{hint}（{r.status_code}）：{str(detail or '')[:240]}"
+
+
+def list_models(p):
+    adapter = ADAPTERS[p["kind"]]
+    try:
+        with http_client(p) as client:
+            r = client.get(adapter.models_url(p), headers=adapter.headers(p), timeout=20)
+    except httpx.HTTPError as exc:
+        raise ProviderError(f"连不上服务：{exc}") from None
+    if r.status_code != 200:
+        raise ProviderError(_explain(r))
+    try:
+        return sorted(m["id"] for m in r.json()["data"])
+    except (ValueError, KeyError, TypeError):
+        raise ProviderError("这个服务没有提供模型列表，请手动填写模型名") from None
+
+
+def chat(p, system, text, images, client=None, stop=None, retries=4):
+    """发一次图文请求，返回 (文本, {"input", "output"})。限流和临时故障自动退避重试。"""
+    if not p["model"]:
+        raise ProviderError(f"「{p['name']}」还没填模型名", fatal=True)
+    adapter = ADAPTERS[p["kind"]]
+    url, body = adapter.request(p, system, text, [base64.b64encode(i).decode() for i in images])
+    body |= p.get("extra") or {}
+    own = client is None
+    client = client or http_client(p)
+    try:
+        for attempt in range(retries + 1):
+            wait = min(40, 2 ** attempt * 1.5) * random.uniform(0.7, 1.3)
+            try:
+                r = client.post(url, headers=adapter.headers(p), json=body)
+            except httpx.HTTPError as exc:
+                error = ProviderError(f"网络故障：{type(exc).__name__}")
+            else:
+                if r.status_code == 200:
+                    return _answer(adapter, r)
+                error = ProviderError(_explain(r), fatal=r.status_code in (401, 402, 403, 404))
+                if r.status_code not in (408, 409, 429) and r.status_code < 500:
+                    raise error
+                try:
+                    wait = min(90, max(wait, float(r.headers.get("retry-after", 0))))
+                except ValueError:
+                    pass
+            if attempt == retries:
+                raise error
+            if stop is not None and stop.wait(wait):
+                raise ProviderError("已停止")
+            if stop is None:
+                time.sleep(wait)
+    finally:
+        if own:
+            client.close()
+
+
+def _answer(adapter, r):
+    try:
+        text, cut, used = adapter.parse(r.json())
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise ProviderError("服务返回的格式看不懂，请确认接口类型选对了") from None
+    if cut:
+        raise ProviderError("模型输出被截断，请在附加参数里调大输出上限")
+    return text, used
+
+
+def vision_test(p):
+    """发一张随机四位数的图，能读对才说明这个模型真的能看图。"""
+    import io
+
+    from PIL import Image, ImageDraw, ImageFont
+    code = str(random.randint(1000, 9999))
+    img = Image.new("RGB", (420, 180), "white")
+    ImageDraw.Draw(img).text((70, 30), code, fill="black", font=ImageFont.load_default(size=110))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG")
+    start = time.time()
+    text, _ = chat(p, "你是识图助手。", "图里是哪四位数字？只回答数字。", [buf.getvalue()], retries=1)
+    return {"ok": code in text.replace(" ", ""), "expected": code, "got": text.strip()[:80], "seconds": round(time.time() - start, 1)}

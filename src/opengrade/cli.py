@@ -1,0 +1,56 @@
+"""命令行入口：opengrade [--port 8765] [--data 目录]"""
+import argparse
+import os
+import secrets
+import socket
+import sys
+import threading
+import webbrowser
+
+
+def free_port(host, port):
+    for p in range(port, port + 20):
+        with socket.socket() as s:
+            try:
+                s.bind((host, p))
+                return p
+            except OSError:
+                continue
+    return None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="opengrade", description="OpenGrade 开源阅卷台")
+    parser.add_argument("--host", default="127.0.0.1", help="默认只允许本机访问；填 0.0.0.0 时局域网可访问，并自动启用访问口令")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--data", help="数据目录，默认为用户目录下的 OpenGrade数据")
+    parser.add_argument("--no-open", action="store_true", help="不自动打开浏览器")
+    parser.add_argument("--demo", action="store_true", help="启动时建一场演示考试")
+    args = parser.parse_args(argv)
+    if args.data:
+        os.environ["OPENGRADE_HOME"] = args.data
+
+    import uvicorn
+
+    from . import demo
+    from .app import create_app
+    from .store import home
+
+    port = free_port(args.host, args.port)
+    if port is None:
+        print(f"端口 {args.port} 到 {args.port + 19} 都被占用了，请用 --port 换一个。", file=sys.stderr)
+        return 1
+    local = args.host in ("127.0.0.1", "localhost", "::1")
+    token = None if local else os.environ.get("OPENGRADE_TOKEN") or secrets.token_urlsafe(18)
+    url = f"http://127.0.0.1:{port}/" + (f"?token={token}" if token else "")
+    page = url
+    if args.demo:
+        page = f"{url}#/e/{demo.create().id}/review"
+    print(f"\n  OpenGrade 已启动：{url}\n  数据目录：{home()}")
+    if token:
+        print("  局域网设备请把 127.0.0.1 换成这台电脑的 IP，并保留 token。口令等于全部权限，不要外传。")
+    print("  关闭这个窗口就会停止。\n", flush=True)
+    if not args.no_open:
+        threading.Timer(1.0, webbrowser.open, [page]).start()
+    uvicorn.run(create_app(token, port), host=args.host, port=port, log_level="warning")
+    return 0

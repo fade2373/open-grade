@@ -1,0 +1,6 @@
+name: 提建议
+description: 想要的功能、不顺手的地方
+body:
+  - type: textarea
+    attributes: { label: 你平时是怎么改卷的，卡在哪里, description: 说清楚场景比说功能更有用 }
+    validations: { required: true }

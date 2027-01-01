@@ -1,0 +1,13 @@
+name: 报告问题
+description: 用着不对、报错、结果不合理
+body:
+  - type: markdown
+    attributes:
+      value: "**请不要上传真实学生的答卷、姓名或成绩。** 需要图片时，用演示考试复现，或把个人信息涂掉。"
+  - type: textarea
+    attributes: { label: 做了什么，出现了什么, placeholder: 在哪一步、点了什么、看到什么提示 }
+    validations: { required: true }
+  - type: input
+    attributes: { label: 系统和版本, placeholder: Windows 11 / macOS，OpenGrade 0.1.0 }
+  - type: input
+    attributes: { label: 模型服务（和判读有关时填）, placeholder: 服务商和模型名，不要贴密钥 }

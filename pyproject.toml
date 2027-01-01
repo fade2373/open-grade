@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opengrade"
+version = "0.1.0"
+description = "OpenGrade 开源阅卷台：本地运行、接任意视觉大模型、教师终审的开源 AI 阅卷工作台"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+authors = [{ name = "fade2373" }]
+keywords = ["grading", "education", "ai", "ocr", "阅卷", "教师", "vlm"]
+classifiers = [
+  "Environment :: Web Environment",
+  "Intended Audience :: Education",
+  "Natural Language :: Chinese (Simplified)",
+  "Programming Language :: Python :: 3",
+  "Topic :: Education",
+]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "python-multipart>=0.0.9",
+  "httpx[socks]>=0.27",
+  "pillow>=10.1",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "pypdfium2>=4.30",
+  "openpyxl>=3.1",
+]
+
+[project.scripts]
+opengrade = "opengrade.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/fade2373/opengrade"
+Issues = "https://github.com/fade2373/opengrade/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opengrade"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "E701", "E702", "B008", "B905"]
