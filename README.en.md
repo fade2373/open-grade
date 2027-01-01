@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-dc2f24" alt="License: PolyForm Noncommercial"></a>
 </p>
 
-<p align="center"><a href="README.md">中文</a> · <a href="#install">Install</a> · <a href="#six-steps">How it works</a> · <a href="#extend-it">Extend it</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="https://fade2373.github.io/open-grade/en/"><b>Try it in the browser</b></a> · <a href="README.md">中文</a> · <a href="#install">Install</a> · <a href="#six-steps">How it works</a> · <a href="#extend-it">Extend it</a> · <a href="#help-build-it">Help build it</a></p>
 
 ![Review desk](docs/images/en/review.png)
 
