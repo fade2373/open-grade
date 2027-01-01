@@ -10,7 +10,7 @@
 
 <p align="center"><a href="https://fade2373.github.io/open-grade/en/"><b>Try it in the browser</b></a> · <a href="README.md">中文</a> · <a href="#install">Install</a> · <a href="#six-steps">How it works</a> · <a href="#extend-it">Extend it</a> · <a href="#help-build-it">Help build it</a></p>
 
-![Review desk](docs/images/en/review.png)
+<a href="https://fade2373.github.io/open-grade/en/#film"><img src="docs/images/en/film.jpg" alt="Watch the 50-second film" width="100%"></a>
 
 Scan a class set of answer sheets. Two independent AI readings mark every part. Where they agree, you are done. Where they differ, you look at the handwriting and press a number key. **The teacher always has the last word.**
 
@@ -36,6 +36,8 @@ uv run open-grade
 On macOS you can double-click `启动.command`, on Windows `启动.bat`. With Docker, run `docker compose up`.
 
 ## Six steps
+
+![Review desk](docs/images/en/review.png)
 
 | | You | OpenGrade |
 |---|---|---|
