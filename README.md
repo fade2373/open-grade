@@ -9,7 +9,7 @@
 
 <p align="center"><b>一位一线老师抛出来的砖，等大家一起打磨成玉。</b><br>扫描答题卡，AI 独立判两遍，有分歧的才来找你，最后把错处圈在每个人的卷子上。</p>
 
-<p align="center"><a href="https://fade2373.github.io/open-grade/"><b>网页试玩</b></a> · <a href="#一分钟看懂">看演示</a> · <a href="#安装和启动">安装</a> · <a href="#六步改完一场考试">怎么用</a> · <a href="https://github.com/fade2373/open-grade/releases/latest">介绍视频</a> · <a href="#一起打磨">参与共创</a> · <a href="https://gitee.com/fade2373/open-grade">Gitee</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="https://teacherlab.cn/open-grade/"><b>网页试玩</b></a> · <a href="#一分钟看懂">看演示</a> · <a href="#安装和启动">安装</a> · <a href="#六步改完一场考试">怎么用</a> · <a href="https://github.com/fade2373/open-grade/releases/latest">介绍视频</a> · <a href="#一起打磨">参与共创</a> · <a href="https://gitee.com/fade2373/open-grade">Gitee</a> · <a href="README.en.md">English</a></p>
 
 ---
 
