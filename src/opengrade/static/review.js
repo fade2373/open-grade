@@ -72,21 +72,22 @@ function badge(pid, q) {
   if (cs.some(open)) return '<em class="todo"></em>';
   return `<em class="${cs.some(c => c.source === 'teacher') ? 'me' : 'ai'}">${fmt(cs.reduce((a, c) => a + c.score, 0))}</em>`;
 }
+const filled = c => Object.values(c.reads).some(r => r.fresh && r.model === '填涂识别'); // 程序读的填涂题，不是 AI 判的
 // 两阅各投了几分，直接标在分数按钮下面
 function votes(c, n) {
   const who = Object.entries(c.reads).filter(([, r]) => r.fresh && r.score === n).map(([k]) => READER[k]);
-  return who.length ? `<small>${who.length > 1 && !who.includes(READER.C) ? 'AI' : who.join(' ')}</small>` : '';
+  return who.length ? `<small>${filled(c) ? tr`填涂` : who.length > 1 && !who.includes(READER.C) ? 'AI' : who.join(' ')}</small>` : '';
 }
 function line(pid, p, i) {
-  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: tr`先放着的`, always: tr`这题每份都要你看`, conflict: tr`两遍不一样`, doubt: tr`AI 拿不准`, arbitrated: tr`AI 又核了一遍，你来确认`, missing: tr`AI 还没判`, stale: tr`标准改过，要重判` }[c.source] || '', one = question().points.length === 1;
+  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: tr`先放着的`, always: tr`这题每份都要你看`, conflict: tr`两遍不一样`, doubt: filled(c) ? tr`涂得不清楚` : tr`AI 拿不准`, uneven: tr`同样的答案给了不同的分`, missing: tr`AI 还没判`, stale: tr`标准改过，要重判` }[c.source] || '', one = question().points.length === 1;
   return `<div class="line ${i === row && !one ? 'on' : ''}" data-act="row" data-i="${i}">${one ? '' : `<b class="pt">${esc(pTitle(p))}</b>`}<div class="lv ${p.levels.length > 12 ? 'many' : ''}">${p.levels.map(n => `<button data-act="score" data-i="${i}" data-n="${n}" class="${mine && c.score === n ? 'me' : ''} ${!mine && c.suggest === n ? 'ai' : ''}">${fmt(n)}${mine ? '' : votes(c, n)}</button>`).join('')}</div>
     <span class="tag">${tag}</span><button class="link" data-act="${mine ? 'clear' : 'hold'}" data-i="${i}">${mine ? tr`撤回` : c.source === 'held' ? tr`取消暂留` : tr`先放着`}</button></div>`;
 }
 function info() {
-  const q = question(), p = mode === 'group' ? S.byPoint[groupPoint] : q.points[row], pid = mode === 'one' ? list[at] : null, c = pid && cell(pid, p), reads = c ? Object.entries(c.reads).filter(([, r]) => r.fresh) : [];
+  const q = question(), p = mode === 'group' ? S.byPoint[groupPoint] : q.points[row], pid = mode === 'one' ? list[at] : null, c = pid && cell(pid, p), fill = c && filled(c), reads = c ? Object.entries(c.reads).filter(([, r]) => r.fresh).slice(0, fill ? 1 : 3) : [];
   const texts = [...new Set(reads.map(([, r]) => r.text))];
   $('#info').innerHTML = `<section>${q.points.length > 1 ? `<small>${esc(pTitle(p))}</small>` : ''}${p.answer ? `<h2>${esc(p.answer)}</h2>` : ''}${p.criterion ? `<p>${esc(p.criterion)}</p>` : ''}</section>
-    ${c && reads.length ? `<section class="reads">${texts.length === 1 && texts[0] ? `<p class="quote">“${esc(texts[0])}”</p>` : ''}${reads.map(([k, r]) => `<div class="read"><header title="${esc(r.model)}"><b>${READER[k]}</b>${r.score === null ? STATUS[r.status] : tr`${fmt(r.score)} 分`}</header>${texts.length > 1 ? `<p class="quote">“${esc(r.text || tr`空白`)}”</p>` : ''}<p>${esc(r.doubt || r.reason)}</p></div>`).join('')}</section>` : ''}
+    ${c && reads.length ? `<section class="reads">${texts.length === 1 && texts[0] ? `<p class="quote">“${esc(texts[0])}”</p>` : ''}${reads.map(([k, r]) => `<div class="read"><header title="${esc(r.model)}"><b>${fill ? tr`填涂` : READER[k]}</b>${r.score === null ? STATUS[r.status] : tr`${fmt(r.score)} 分`}</header>${texts.length > 1 ? `<p class="quote">“${esc(r.text || tr`空白`)}”</p>` : ''}<p>${esc(tr(r.doubt || r.reason))}</p></div>`).join('')}</section>` : ''}
     ${c && c.source === 'stale' ? `<section><p class="warn">${tr`标准改过了，AI 要重判这一处`}</p></section>` : ''}
     ${c?.mark?.by === 'teacher' ? `<button class="link" data-act="unring">${tr`批注圈改回 AI 的位置`}</button>` : ''}`;
 }
@@ -169,11 +170,20 @@ async function commit(items, remember = true) { // items: [{pid, p, action, scor
     return false;
   } finally { saving = false; $('#stagebox')?.classList.remove('saving'); }
 }
+// 写得一字不差的跟着一起定：还没定的，和 AI 给了别的分的。同一种答案只用想一次，分也不会不一样
+function twins(pid, q, p, score) {
+  if (!['fill', 'open'].includes(q.type)) return [];
+  const words = id => { const r = Object.values(cell(id, p).reads).filter(a => a.fresh && a.status === 'ok').map(a => norm(a.text)); return r.length > 1 && new Set(r).size === 1 ? r[0] : ''; };
+  const mine = words(pid);
+  return mine ? S.x.papers.map(a => a.id).filter(id => id !== pid && cell(id, p).source !== 'teacher' && cell(id, p).score !== score && words(id) === mine) : [];
+}
 async function give(i, action, score) {
   const pid = list[at], q = question();
   if (!pid) return;
   row = i;
-  if (!await commit([{ pid, p: q.points[i], action, score }])) return;
+  const same = action === 'score' ? twins(pid, q, q.points[i], score) : [];
+  if (!await commit([pid, ...same].map(id => ({ pid: id, p: q.points[i], action, score })))) return;
+  if (same.length) toast(tr`还有 ${same.length} 份写得一样，一起定了`, 'good', { label: tr`撤销`, run: back });
   if (action === 'clear') return draw();
   const test = TEST[filter === 'held' ? 'held' : 'todo'];
   const nextRow = filter === 'done' || filter === 'all' ? (i + 1 < q.points.length ? i + 1 : -1) : q.points.findIndex((p, j) => j > i && test(cell(pid, p)));

@@ -57,10 +57,10 @@ def test_student_text_cannot_become_code(client, done):
     e = Exam(done)
     evil = "</script><script>alert(1)</script>"
     with e.db(write=True) as db:
-        db.execute("UPDATE reads SET text=? WHERE point='11.1'", (evil,))
+        db.execute("UPDATE reads SET text=? || paper WHERE point='11.1'", (evil,))
     text = html(client, done)
     assert evil not in text and text.count("</script>") == 1
-    assert any(g["text"] == evil for p in data(text)["points"] for g in p["groups"])
+    assert any(g["text"].startswith(evil) for p in data(text)["points"] for g in p["groups"])
     r = client.get(f"/api/exams/{done}/export/lesson.html", params={"inline": True})
     assert "sandbox allow-scripts" in r.headers["content-security-policy"] and "allow-same-origin" not in r.headers["content-security-policy"]
 

@@ -109,7 +109,7 @@
    {
     "id": "9",
     "title": "Reflection drawing",
-    "type": "drawing",
+    "type": "drawing", "review": "always",
     "stem": "A ray of light hits a plane mirror at O. Draw the normal and the reflected ray.",
     "points": [
      {

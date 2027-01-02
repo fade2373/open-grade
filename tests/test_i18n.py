@@ -7,7 +7,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from opengrade import demo, grading, i18n
+from opengrade import demo, i18n, reading
 from opengrade import rubric as rb
 from opengrade.store import parse_roster
 
@@ -95,6 +95,6 @@ def test_model_is_asked_to_explain_in_exam_language(client, fake):
     fake.default = (200, '{"points":[{"id":"11.1","status":"ok","text":"wind","score":2,"reason":"x","doubt":"","box":null}]}')
     st = merge.state(Exam(eid))
     q = next(q for q in st["rubric"]["questions"] if q["id"] == "11")
-    grading.judge(Exam(eid), st, providers.profile("fake"), st["papers"][0], q, q["points"], "A")
+    reading.judge(Exam(eid), st, providers.profile("fake"), st["papers"][0], q, q["points"], "A")
     assert "in English" in json.dumps(fake.requests[0]["body"])
     assert i18n.ask_in("zh") == "" and demo._folder("fr") == demo.DATA

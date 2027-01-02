@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import imaging, layout
+from . import imaging, layout, omr
 
 RED = (216, 56, 42)
 DARK = 165
@@ -90,7 +90,12 @@ def _slots(path, zones, count):
 
 
 def slot(exam, template, question, pid):
-    """第几个空就是空白卡上第几条横线（第几个答案格）。数目对不上、作图题、跨页的题返回 None。"""
+    """第几个空就是空白卡上第几条横线、第几个答案格、第几排填涂格。数目对不上、作图题、跨页的题返回 None。"""
+    filled = omr.sheet(exam, template, question)
+    if filled:
+        cells = filled[1][[p["id"] for p in question["points"]].index(pid)]
+        x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells)
+        return {"page": filled[0], "x": x0, "y": y0, "w": max(c[0] + c[2] for c in cells) - x0, "h": max(c[1] + c[3] for c in cells) - y0}
     boxes = template["regions"].get(question["id"])
     if question["type"] == "drawing" or not boxes or len({b["page"] for b in boxes}) > 1:
         return None
@@ -115,6 +120,19 @@ def locate(exam, template, paper, question, spot, pid=None):
         return None
     page = found["page"]
     return snap(handwriting(str(files[page]), str(exam.dir / "template" / template["pages"][page]["file"])), found)
+
+
+def inked(exam, template, paper, boxes, hide=()):
+    """题图，但学生的笔迹是红的、印刷的是灰的。给 AI 看作图题用，它才分得清哪条线是学生画的。"""
+    pages = [exam.dir / "pages" / g["file"] for g in paper["pages"]]
+    for n in {b["page"] for b in boxes if b["page"] < len(paper["pages"])}:
+        file = str(exam.dir / "pages" / paper["pages"][n]["file"])
+        gray = np.asarray(imaging.page_image(file).convert("L"), np.float32)
+        mask = cv2.dilate(handwriting(file, str(exam.dir / "template" / template["pages"][n]["file"])), np.ones((3, 3), np.uint8)) > 0
+        out = np.repeat((gray * .55 + 110).clip(0, 255)[..., None], 3, axis=2).astype(np.uint8)
+        out[mask & (gray < 200)] = (215, 20, 20)
+        pages[n] = Image.fromarray(out)
+    return imaging.crop(pages, boxes, hide)
 
 
 # ---------- 排版 ----------

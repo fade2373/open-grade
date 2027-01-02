@@ -72,10 +72,10 @@ def test_name_reading_never_sends_roster(client, demo_id, fake):
 
 
 def test_number_area_masked_when_grading(client, demo_id):
-    from opengrade import grading, merge
+    from opengrade import merge, reading
     from opengrade.store import Exam
     e = Exam(demo_id)
     st = merge.state(e)
     t = st["template"] | {"number": {"page": 0, "x": 0.1, "y": 0.52, "w": 0.3, "h": 0.05, "kind": "write", "digits": 4}}
-    img = grading.question_image(e, t, st["papers"][0], st["rubric"]["questions"][1])
+    img = reading.question_image(e, t, st["papers"][0], st["rubric"]["questions"][1])
     assert img.getpixel((img.width // 4, img.height // 2)) == (225, 225, 225)

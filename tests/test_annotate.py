@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from opengrade import annotate, grading, imaging
+from opengrade import annotate, imaging, reading
 from opengrade import rubric as rb
 
 SIZE = (1200, 1600)
@@ -66,7 +66,7 @@ def test_to_page_matches_crop(tmp_path):
     ([300, 200, 100, 400], None), ("x", None), (None, None), ([1, 2, 3], None), ([0, 0, 5000, 10], None)])
 def test_bad_position_never_fails_grading(raw, expected):
     q = rb.normalize({"questions": [{"id": "1", "points": [{"id": "1", "max": 2, "answer": "x"}]}]})["questions"][0]
-    row = grading.check_read(q, q["points"][0], {"id": "1", "status": "ok", "text": "x", "score": 2, "reason": "对", "box": raw})
+    row = reading.check_read(q, q["points"][0], {"id": "1", "status": "ok", "text": "x", "score": 2, "reason": "对", "box": raw})
     assert row["score"] == 2 and row["box"] == expected
 
 

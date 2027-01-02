@@ -80,9 +80,9 @@ export async function download(path) {
 }
 
 export const TYPES = { choice: tr`选择`, fill: tr`填空`, open: tr`解答`, drawing: tr`作图` };
-export const READER = { A: tr`一阅`, B: tr`二阅`, C: tr`仲裁` };
+export const READER = { A: tr`一阅`, B: tr`二阅`, C: tr`三阅` };
 export const STATUS = { ok: tr`可判分`, blank: tr`空白`, unclear: tr`看不清`, image: tr`图有问题`, dispute: tr`标准没覆盖` };
-export const SOURCE = { teacher: tr`教师已定`, held: tr`暂留`, agreed: tr`两阅一致`, single: tr`单阅建议`, arbitrated: tr`仲裁建议`, conflict: tr`两阅分歧`, doubt: tr`AI 拿不准`, always: tr`须过目`, missing: tr`还没判`, stale: tr`标准已变，需重判` };
+export const SOURCE = { teacher: tr`教师已定`, held: tr`暂留`, agreed: tr`两阅一致`, single: tr`单阅建议`, arbitrated: tr`三阅定的`, conflict: tr`两阅分歧`, uneven: tr`同样的答案给了不同的分`, doubt: tr`AI 拿不准`, always: tr`须过目`, missing: tr`还没判`, stale: tr`标准已变，需重判` };
 
 // 当前考试
 export const S = { id: null, x: null };

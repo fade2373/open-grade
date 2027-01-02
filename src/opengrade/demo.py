@@ -4,7 +4,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from importlib.resources import files
 
-from . import grading, i18n, imaging, merge
+from . import grading, i18n, imaging, merge, reading
 from . import rubric as rb
 from .store import Exam
 
@@ -25,7 +25,7 @@ def is_demo(exam):
 
 
 def create(lang="zh"):
-    """建好模板、名单、试卷，并预置两阅结果；仲裁和教师复核留给使用者体验。"""
+    """建好模板、名单、试卷，并预置两阅结果；三阅和教师复核留给使用者体验。"""
     d, folder = _data(lang), _folder(lang)
     exam = Exam.create(d["title"], d["subject"], 2, lang=lang)
     exam.put("info", exam.get("info") | {"demo": True})
@@ -49,7 +49,7 @@ def create(lang="zh"):
         st = merge.state(exam)
         rows = []
         for task in grading.plan(st, reader):
-            rows += grading.finish(exam, st, task[0], task[1], _rows(d, task, reader), reader=reader, model=i18n.tr(lang, "内置演示结果"), batch=f"{reader}-demo")
+            rows += reading.finish(exam, st, task[0], task[1], _rows(d, task, reader), reader=reader, model=i18n.tr(lang, "内置演示结果"), batch=f"{reader}-demo")
         exam.add_reads(rows)
     return exam
 
@@ -57,7 +57,7 @@ def create(lang="zh"):
 def _rows(d, task, reader):
     paper, question, points = task
     mine = d["reads"].get(paper["id"], {})
-    return [grading.check_read(question, p, mine[p["id"]][reader]) for p in points if p["id"] in mine]
+    return [reading.check_read(question, p, mine[p["id"]][reader]) for p in points if p["id"] in mine]
 
 
 def judge(exam, st, profile, paper, question, points, reader, client=None, stop=None):

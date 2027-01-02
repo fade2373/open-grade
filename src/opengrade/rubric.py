@@ -72,7 +72,7 @@ def normalize(data):
         kind = TYPE_BY_NAME.get(raw.get("type"), raw.get("type") or "open")
         if kind not in TYPES:
             raise RubricError(f"第 {qid} 题题型「{kind}」不认识，可用：{'、'.join(TYPES.values())}")
-        review = raw.get("review") or ("always" if kind == "drawing" else "auto")
+        review = raw.get("review") or "auto"
         if review not in ("auto", "always"):
             raise RubricError(f"第 {qid} 题 review 只能是 auto 或 always")
         points = []

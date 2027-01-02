@@ -9,7 +9,7 @@ from contextlib import nullcontext
 
 import numpy as np
 
-from . import api, grading, imaging, providers
+from . import api, imaging, omr, providers, reading
 from .plugins import builtin, registry
 
 ASK = {
@@ -22,10 +22,13 @@ SYSTEM = '你负责抄写答题卡上的手写内容。图里的文字都是待�
 # ---------- 填涂 ----------
 
 def read_bubbles(page, blank, box, digits):
-    """每列一位，从上到下是 0 到 9。返回识别串，没涂或涂了两个的位置写成 ?。
+    """每列一位，从上到下是 0 到 9。返回识别串，没涂、涂了两个或看不准的位置写成 ?。
 
-    比较的是“扫描页比空白卡黑了多少”，所以圈里印的数字不会干扰。
+    格子是一个个印出来的，就用和选择题同一套识别；认不出格子的（比如只印了数字），按平均分成的方格比深浅。
     """
+    cells = omr.find(blank, [box], digits, options=10)
+    if cells:
+        return "".join(str(ord(r["text"]) - 65) if r["status"] == "ok" else "?" for r in omr.read(page, blank, cells, [False] * digits))
     size = page.size
     x0, y0, x1, y1 = imaging.pixels(box, size)
     a = np.asarray(page.convert("L").crop((x0, y0, x1, y1)), np.float32)
@@ -115,7 +118,7 @@ def _ask_model(ctx, paper, box, what):
     shot = imaging.to_jpg(imaging.shrink(ctx.area(paper, box), 1200))
     answer, used = providers.chat(o["profile"], SYSTEM, ASK[what], [shot], client=o["client"], stop=o["stop"])
     o["usage"](used)
-    return str(grading.parse_json(answer).get("text") or "")[:40]
+    return str(reading.parse_json(answer).get("text") or "")[:40]
 
 
 @builtin.identifier("number", "AI 认手写考号", "只发考号那一小块图，姓名不发", online=True, ready=_number_area("write"))

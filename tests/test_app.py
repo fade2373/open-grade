@@ -127,6 +127,100 @@ def test_second_reading_never_sees_the_answer(client, scratch, fake):
     assert any("学生作答" in t and not n for t, n in asks)                    # 判分那步只看抄下来的字
 
 
+def test_third_reading_settles_or_hands_over(client, scratch, fake):
+    """两家谈不拢的，各自再看放大的那一个空。都一样、又和前两遍中的一遍对得上，才定分。"""
+    eid, seen = scratch, []
+    body = {"profiles": [{"id": n, "name": n, "kind": "openai", "base_url": fake.url, "model": n, "api_key": "k"} for n in ("m1", "m2")],
+            "readers": {"A": "m1", "B": "m2", "C": None}, "concurrency": 4}
+    assert client.put("/api/settings", json=body).status_code == 200
+    q = next(q for q in state(client, eid)["rubric"]["questions"] if q["type"] == "fill")
+    first, second = (p["id"] for p in q["points"][:2])
+
+    def model(body):
+        content, name = body["messages"][-1]["content"], body["model"]
+        text, images = content[0]["text"], len(content) - 1
+        rows = [json.loads(x) for x in text.splitlines() if x.startswith('{"id"')]
+        if "题目" in text and not images and not rows:
+            return 200, '{"points":[]}'
+        zoom = "单独放大" in text
+        if zoom:
+            seen.append((name, rows[0]["id"]))
+        if "levels" in text and images:                                       # 一阅：都给满分
+            out = [{"id": r["id"], "status": "ok", "text": r["answer"], "reason": "对", "score": r["levels"][-1], "doubt": ""} for r in rows]
+        elif images:                                                          # 盲抄。放大以后第一空两家都认对，第二空仍各说各的
+            out = [{"id": r["id"], "status": "ok", "doubt": "", "text": ("写错" if not zoom else "对的" if r["id"] == first else name)} for r in rows]
+        else:
+            out = [{"id": r["id"], "status": "ok", "reason": "因为", "doubt": "", "score": r["levels"][-1] if r["学生作答"] in ("对的", "m1") else 0} for r in rows]
+        return 200, json.dumps({"points": out})
+    fake.default = model
+    assert client.post(f"/api/exams/{eid}/runs/plan", json={"readers": ["A"]}).json()["third"]
+    client.post(f"/api/exams/{eid}/runs", json={"readers": ["A", "B", "C"], "questions": [q["id"]]})
+    job = wait(client, eid)
+    assert (job["state"], job["failed"]) == ("done", 0), job
+    cells = state(client, eid)["cells"]
+    assert (cells[f"P001/{first}"]["source"], cells[f"P001/{first}"]["score"]) == ("arbitrated", q["points"][0]["max"])
+    assert (cells[f"P001/{second}"]["source"], cells[f"P001/{second}"]["score"]) == ("conflict", None)
+    assert {n for n, _ in seen} == {"m1", "m2"}
+
+
+def test_bubble_questions_cost_nothing(client, fake):
+    """填涂题由程序读；先拿两份和 AI 对一遍，AI 说得不一样就整组改用 AI。"""
+    import random
+
+    from test_omr import card, fill, scan
+    blank, cells = card("rect", 10)
+    want = ["ABCDABCDAB", "BBCDABCDAC", "CBCDABCDAD"]
+
+    def exam():
+        eid = client.post("/api/exams", json={"title": "填涂"}).json()["id"]
+        points = [{"id": str(n + 1), "max": 2, "answer": c} for n, c in enumerate(want[0])]
+        client.put(f"/api/exams/{eid}/rubric", json={"rev": 0, "rubric": {"questions": [{"id": "选择题", "type": "choice", "points": points}]}})
+        rng = random.Random(1)
+        def png(img):
+            buf = io.BytesIO()
+            img.save(buf, "PNG")
+            return buf.getvalue()
+        client.post(f"/api/exams/{eid}/template/pages", files={"files": ("卡.png", png(blank))})
+        client.put(f"/api/exams/{eid}/template", json={"rev": state(client, eid)["template_rev"], "masks": [], "total": None,
+                                                       "regions": {"选择题": [{"page": 0, "x": .05, "y": .1, "w": .9, "h": .3}]}})
+        sheets = []
+        for answers in want:
+            img = blank.copy()
+            for q, c in zip(cells, answers, strict=True):
+                fill(img, q[ord(c) - 65], .9, rng)
+            sheets.append(("files", (f"{len(sheets)}.png", png(scan(img, rng)))))
+        client.post(f"/api/exams/{eid}/scans", files=sheets)
+        assert wait(client, eid)["state"] == "done"
+        return eid
+
+    def letters(answers):
+        return lambda body: (200, json.dumps({"points": [{"id": str(n + 1), "status": "ok", "text": c, "score": 0, "reason": "抄", "doubt": ""} for n, c in enumerate(answers)]}))
+
+    alone = exam()                                                              # 整张都是填涂题，没接 AI 也能判
+    plan = client.post(f"/api/exams/{alone}/runs/plan", json={"readers": ["A", "B", "C"]}).json()
+    assert (plan["only_bubbles"], plan["unread"], plan["third"]) == (True, 30, False)
+    client.post(f"/api/exams/{alone}/runs", json={"readers": ["A", "B", "C"]})
+    assert wait(client, alone)["state"] == "done" and state(client, alone)["totals"]["P001"]["low"] == 20
+
+    use_fake(client, fake)
+    eid = exam()
+    assert client.get(f"/api/exams/{eid}/bubbles").json()["bubbles"]["选择题"]["page"] == 0
+    assert client.post(f"/api/exams/{eid}/runs/plan", json={"readers": ["A", "B"]}).json()["calls"] == {"A": 0, "B": 0}
+    fake.script = [letters(want[0]), letters(want[1])]
+    client.post(f"/api/exams/{eid}/runs", json={"readers": ["A", "B", "C"]})
+    assert wait(client, eid)["state"] == "done"
+    st = state(client, eid)
+    assert len(fake.requests) == 2                                             # 只有核对用的两次
+    assert [st["totals"][p]["low"] for p in ("P001", "P002", "P003")] == [20, 16, 16]
+    assert {c["source"] for c in st["cells"].values()} == {"agreed"}
+
+    fake.requests.clear()
+    fake.default, other = letters("DDDDDDDDDD"), exam()                        # 排法认错时，AI 读到的会很不一样
+    client.post(f"/api/exams/{other}/runs", json={"readers": ["A", "B"]})
+    wait(client, other)
+    assert len(fake.requests) > 2 and state(client, other)["cells"]["P001/1"]["reads"]["A"]["text"] == "D"
+
+
 def test_changed_rubric_invalidates_only_that_question(client, scratch, fake):
     eid = scratch
     use_fake(client, fake)
@@ -226,7 +320,7 @@ def test_exchange_round_trip(client, demo_id):
     assert state(client, demo_id)["cells"][key]["source"] == "conflict"
     client.post(f"/api/exams/{demo_id}/reads?dry_run=false", json=body)
     c = state(client, demo_id)["cells"][key]
-    assert (c["source"], c["score"], c["suggest"]) == ("arbitrated", None, 2)     # 仲裁只是建议，仍要老师点头
+    assert (c["source"], c["score"]) == ("arbitrated", 2)
     assert client.post(f"/api/exams/{demo_id}/reads", json=body | {"exam": "other"}).status_code == 400
 
 

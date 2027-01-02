@@ -26,11 +26,11 @@ async function save(text) {
 }
 /* ---------- 判读分工 ---------- */
 function flow() {
-  const choose = r => `<select data-reader="${r}" aria-label="${tr`${READER[r]}用谁`}"><option value="">${r === 'C' ? tr`不设，直接交给我` : tr`请选择`}</option>${D.profiles.length ? `<optgroup label="${tr`模型`}">${D.profiles.map(p => `<option value="${p.id}" ${D.readers[r] === p.id ? 'selected' : ''}>${esc(p.name)}${p.model ? ' · ' + esc(p.model) : ''}</option>`).join('')}</optgroup>` : ''}${D.judges.length ? `<optgroup label="${tr`插件`}">${D.judges.map(j => `<option value="${esc(j.id)}" ${D.readers[r] === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</optgroup>` : ''}</select>`;
+  const choose = r => `<select data-reader="${r}" aria-label="${tr`${READER[r]}用谁`}"><option value="">${r === 'C' ? tr`前两家各看一眼` : tr`请选择`}</option>${r === 'C' ? `<option value="none" ${D.readers.C === 'none' ? 'selected' : ''}>${tr`不要三阅，直接交给我`}</option>` : ''}${D.profiles.length ? `<optgroup label="${tr`模型`}">${D.profiles.map(p => `<option value="${p.id}" ${D.readers[r] === p.id ? 'selected' : ''}>${esc(p.name)}${p.model ? ' · ' + esc(p.model) : ''}</option>`).join('')}</optgroup>` : ''}${D.judges.length ? `<optgroup label="${tr`插件`}">${D.judges.map(j => `<option value="${esc(j.id)}" ${D.readers[r] === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</optgroup>` : ''}</select>`;
   const who = r => D.profiles.find(p => p.id === D.readers[r]), a = who('A'), b = who('B'), same = a && b && a.model === b.model && a.base_url === b.base_url;
   if (!D.profiles.length && !D.judges.length) return `<div class="ask"><h1>${tr`先接一个 AI`}</h1><a class="btn primary huge" href="#/settings/models">${tr`去接`}</a></div>`;
-  return `<div class="rowsx">${['A', 'B', 'C'].map(r => `<label><b>${READER[r]}</b><span>${{ A: tr`第一遍`, B: tr`第二遍，看不到第一遍`, C: tr`两遍不一样时再核一次` }[r]}</span>${choose(r)}</label>`).join('')}</div>
-    ${same ? `<p class="warn">${tr`两遍用了同一个 AI，容易一起看错。换成两家会更稳`}</p>` : ''}
+  return `<div class="rowsx">${['A', 'B', 'C'].map(r => `<label><b>${READER[r]}</b><span>${{ A: tr`对着答案判`, B: tr`先盲抄，再对答案`, C: tr`前两遍谈不拢的，放大再看` }[r]}</span>${choose(r)}</label>`).join('')}</div>
+    ${same ? `<p class="warn">${tr`两遍用了同一个 AI，会一起看错，也没法三阅。再接一家，要你定的能少一半`}</p>` : ''}
     <h2>${tr`一次同时判`}</h2><div class="rowsx"><div><b>${tr`${D.concurrency} 题`}</b><span>${tr`越大越快。老提示“太频繁”就调小`}</span>${stepper('conc', D.concurrency, '', '')}</div></div>`;
 }
 /* ---------- 模型服务 ---------- */
@@ -105,7 +105,7 @@ function plugins() {
 }
 export const actions = {
   step(b) { D.concurrency = Math.min(32, Math.max(1, D.concurrency + +b.dataset.d)); return save(); },
-  add(b) { const p = D.presets[b.dataset.i]; editor({ id: Math.random().toString(16).slice(2, 10), name: p.base_url ? tr(p.name.replace(/（.*/, '')) : tr`自定义服务`, kind: p.kind, base_url: p.base_url, model: '', extra: p.extra || {} }, true); },
+  add(b) { const p = D.presets[b.dataset.i]; editor({ id: Math.random().toString(16).slice(2, 10), name: p.base_url ? tr(p.name.replace(/（.*/, '')) : tr`自定义服务`, kind: p.kind, base_url: p.base_url, model: '', extra: {} }, true); },
   edit: b => editor(D.profiles[b.dataset.i], false),
   copy: async b => { await navigator.clipboard.writeText(b.dataset.text); toast(tr`已复制`, 'good'); },
   rescan: b => busy(b, async () => { P = await api('/plugins'); draw(); toast(tr`找到 ${P.plugins.length} 个插件`); }),

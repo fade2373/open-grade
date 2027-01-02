@@ -109,7 +109,7 @@
    {
     "id": "9",
     "title": "光的反射作图",
-    "type": "drawing",
+    "type": "drawing", "review": "always",
     "stem": "一束光斜射到平面镜上的 O 点，画出法线和反射光线。",
     "points": [
      {

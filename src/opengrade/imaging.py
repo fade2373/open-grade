@@ -118,6 +118,60 @@ def _match(src, dst, limit):
     return matrix, inliers, np.ptp(b[mask.ravel() == 1], axis=0)
 
 
+def _blocks(gray):
+    """页面上的实心小黑块（定位标记）的中心。和周围比深浅，复印机灰条纹不影响。"""
+    h, w = gray.shape
+    side = max(17, int(min(w, h) * .12) // 2 * 2 + 1)
+    dark = ((gray < cv2.boxFilter(gray, cv2.CV_32F, (side, side)) * .72) & (gray < 200)).astype(np.uint8)
+    _, _, stats, _ = cv2.connectedComponentsWithStats(dark, connectivity=8)
+    return [(float(x + bw / 2), float(y + bh / 2)) for x, y, bw, bh, area in stats[1:]
+            if w * h * 4e-5 < bw * bh < w * h * 4e-3 and .4 < bw / bh < 2.5 and area > bw * bh * .8]
+
+
+def _rectangle(points, size, ratio=None):
+    """从黑块里挑出围成长方形的四个：左上、右上、右下、左下。ratio 是要求的宽高比，不给就要最大的那个。"""
+    w, h = size
+    sides = [(a, b) for a in points for b in points if w * .3 < b[0] - a[0] and abs(b[1] - a[1]) < h * .08]
+    best = None
+    for a, b in sides:
+        for d, c in sides:
+            tall, wide = (d[1] - a[1] + c[1] - b[1]) / 2, (b[0] - a[0] + c[0] - d[0]) / 2
+            if tall < h * .3 or max(abs(d[0] - a[0]), abs(c[0] - b[0])) > w * .1:
+                continue
+            bent = abs((b[0] - a[0]) - (c[0] - d[0])) / wide + abs((d[1] - a[1]) - (c[1] - b[1])) / tall
+            cost = bent + (abs(wide / tall - ratio) / ratio if ratio else -tall * wide / (w * h))
+            if bent < .1 and (not ratio or abs(wide / tall - ratio) < ratio * .1) and (best is None or cost < best[0]):
+                best = cost, np.float32([a, b, c, d])
+    return None if best is None else best[1]
+
+
+def _by_blocks(template, page):
+    """靠四角黑块对齐。填涂卡上全是一样的小格子，特征点认不出来，要靠这个。返回 (矩阵, 像不像) 或 None。"""
+    marks, seen = _blocks(template), _blocks(page)
+    if not 4 <= len(marks) <= 60 or not 4 <= len(seen) <= 60:
+        return None
+    th, tw = template.shape
+    want = _rectangle(marks, (tw, th))
+    if want is None:
+        return None
+    ratio = np.linalg.norm(want[1] - want[0]) / np.linalg.norm(want[3] - want[0])
+    got = _rectangle(seen, page.shape[::-1], ratio)
+    if got is None:
+        return None
+
+    def soft(gray):     # 糊一点再比，差一两个像素也不要紧
+        small = cv2.resize(gray, (tw // 4, th // 4), interpolation=cv2.INTER_AREA).astype(np.float32)
+        return (small - cv2.blur(small, (61, 61))).ravel()
+
+    base, best = soft(template), None
+    for turn in (0, 2):     # 正着放，或倒过来
+        m = cv2.getPerspectiveTransform(np.roll(got, -turn, axis=0), want)
+        like = float(np.corrcoef(base, soft(cv2.warpPerspective(page, m, (tw, th), borderValue=255)))[0, 1])
+        if best is None or like > best[1]:
+            best = m, like
+    return best if best[1] > .3 else None
+
+
 def align(template_path, img):
     """把扫描页摆正到模板坐标。返回 (图像, {"ok", "inliers", "note"})。
 
@@ -132,9 +186,13 @@ def align(template_path, img):
                                    borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
 
     def fallback(note):
+        found = _by_blocks(np.asarray(Image.open(template_path).convert("L")), gray)
+        if found:
+            return Image.fromarray(warp(found[0])), {"ok": True, "inliers": inliers, "note": ""}
         return ImageOps.pad(img, (tw, th), color="white"), {"ok": False, "inliers": inliers, "note": note}
 
-    matrix, inliers, _ = _match(_features(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)), (tpts, tdes), tw / 350)
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    matrix, inliers, _ = _match(_features(gray), (tpts, tdes), tw / 350)
     if matrix is None:
         return fallback("和模板对不上，可能放错了页、不是同一份答题卡，或页面上印刷内容太少")
     # 模板四角映回扫描页，检查形状是否合理
@@ -162,7 +220,7 @@ def _page(path):
 
 
 def page_image(path, masks=()):
-    img = _page(str(path))
+    img = path if isinstance(path, Image.Image) else _page(str(path))
     if masks:
         img = img.copy()
         draw = ImageDraw.Draw(img)
@@ -183,7 +241,7 @@ def private_areas(template):
 
 
 def crop(page_paths, boxes, masks=(), pad=0.006):
-    """把一道题的一个或多个框切出来，竖着拼成一张图。masks 内的区域（姓名）先涂掉。"""
+    """把一道题的一个或多个框切出来，竖着拼成一张图。masks 内的区域（姓名）先涂掉。page_paths 是各页的文件，或已经打开的图。"""
     parts = []
     for b in boxes:
         if b["page"] >= len(page_paths):

@@ -7,7 +7,7 @@ import json
 import uuid
 import zipfile
 
-from . import grading, i18n, imaging, merge
+from . import grading, i18n, imaging, merge, prompts, reading
 from . import rubric as rb
 
 SCHEMA = "opengrade-reads-v1"
@@ -59,7 +59,7 @@ def export(exam, reader, questions=None):
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
         for paper, q, points in tasks:
             name = f"images/{paper['id']}_{q['id']}.jpg"
-            img = imaging.shrink(grading.question_image(exam, st["template"], paper, q), grading.MAX_IMAGE_SIDE)
+            img = imaging.shrink(reading.question_image(exam, st["template"], paper, q), reading.MAX_IMAGE_SIDE)
             z.writestr(name, imaging.to_jpg(img))
             used[q["id"]] = q
             item = {"paper": paper["id"], "question": q["id"], "image": name,
@@ -73,7 +73,7 @@ def export(exam, reader, questions=None):
         pid, fp = next(iter(first["fingerprints"].items()))
         example = {"schema": SCHEMA, "exam": exam.id, "reader": reader, "model": "your-model", "items": [
             {"paper": first["paper"], "id": pid, "fingerprint": fp, "status": "ok", "text": "学生作答原文", "score": 0, "reason": "给分依据", "doubt": "", "box": [120, 310, 265, 395]}]}
-        system = grading.SYSTEM.split("只输出一个 JSON")[0].strip() + (grading.ARBITER if reader == "C" else "") + i18n.ask_in(i18n.of(st))
+        system = prompts.SYSTEM.split("只输出一个 JSON")[0].strip() + (prompts.ARBITER if reader == "C" else "") + i18n.ask_in(i18n.of(st))
         z.writestr(*_guide(i18n.of(st), system=system, example=json.dumps(example, ensure_ascii=False, indent=2), reader=reader))
         z.writestr("tasks.json", json.dumps({"schema": "opengrade-tasks-v1", "exam": exam.id, "reader": reader,
                                              "instruction": st["rubric"]["instruction"], "questions": list(used.values()), "items": items},
@@ -111,9 +111,9 @@ def import_reads(exam, data, dry_run=True):
             cell = st["cells"][key]
             if raw.get("fingerprint") != cell["fingerprint"]:
                 raise ValueError(f"{key} 的标准或图片已经变了，请重新导出任务包")
-            row = grading.check_read(*points[pid], raw)
+            row = reading.check_read(*points[pid], raw)
             replace += reader in cell["reads"]
-            good += grading.finish(exam, st, papers[paper], points[pid][0], [row], reader=reader, batch=batch, model=str(data.get("model") or "外部导入")[:80])
+            good += reading.finish(exam, st, papers[paper], points[pid][0], [row], reader=reader, batch=batch, model=str(data.get("model") or "外部导入")[:80])
         except ValueError as exc:
             errors.append(f"第 {n} 行：{exc}")
     if good and not dry_run:

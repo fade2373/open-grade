@@ -231,6 +231,14 @@ class Exam:
                 raise ValueError(f"学号 {twice[0]} 同时配给了 {twice[1]}，没有保存")
 
     # ---------- 判读与决定 ----------
+    def cache(self, name):
+        """算过一次就不用再算的东西，丢了也只是重算。"""
+        path = self.dir / f"{name}.json"
+        return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+    def save_cache(self, name, data):
+        (self.dir / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+
     def add_reads(self, rows):
         cols = ("paper", "point", "reader", "status", "text", "score", "reason", "doubt", "model", "fingerprint", "batch", "box")
         stamp = now()

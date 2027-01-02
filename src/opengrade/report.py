@@ -94,7 +94,7 @@ def to_xlsx(st, label):
     for p in res["points"]:
         points.append([p["question"], p["id"], t(rb.TYPES[p["type"]]), p["max"], p["mean"], p["rate"], p["full"], p["zero"], p["pending"],
                        _safe("；".join(f"{t(w[:30])} ×{n}" for w, n in p["wrong"]))])
-    detail = [[t(x) for x in ("试卷", "姓名", "评分点", "满分", "得分", "来源", "一阅", "二阅", "仲裁", "识读", "理由")]]
+    detail = [[t(x) for x in ("试卷", "姓名", "评分点", "满分", "得分", "来源", "一阅", "二阅", "三阅", "识读", "理由")]]
     for paper in st["papers"]:
         for _, p in rb.iter_points(st["rubric"]):
             c = st["cells"][f"{paper['id']}/{p['id']}"]

@@ -6,7 +6,7 @@ import zipfile
 import pytest
 from PIL import Image
 
-from opengrade import grading, imaging, layout, providers, word
+from opengrade import drafting, imaging, layout, providers, reading, word
 from opengrade import rubric as rb
 from opengrade.demo import DATA
 
@@ -74,7 +74,7 @@ def test_boxes_come_from_page_layout_not_from_ai_coordinates(monkeypatch):
             answer.append({"id": f"T{n}", "page": box["page"], "marks": [k for k, m in marks[box["page"]].items() if inside(m, box)]})
     assert all(r["marks"] for r in answer)
     monkeypatch.setattr(providers, "chat", lambda *a, **k: (json.dumps({"regions": answer + [{"id": "T99", "page": 0, "marks": ["1"]}]}), {"input": 1, "output": 1}))
-    got = grading.draft_regions({}, demo["rubric"], pages)["regions"]
+    got = drafting.draft_regions({}, demo["rubric"], pages)["regions"]
     assert set(got) == set(demo["regions"])
     for qid, want in demo["regions"].items():
         for a, b in zip(got[qid], want, strict=True):
@@ -92,7 +92,7 @@ def test_boxes_come_from_page_layout_not_from_ai_coordinates(monkeypatch):
 def test_contradictions_go_to_the_teacher(text, score, reason, doubt):
     q = {"id": "1", "type": "fill"}
     p = {"id": "1", "max": 1, "levels": [0, 1], "answer": "液化"}
-    assert grading.check_read(q, p, {"status": "ok", "text": text, "score": score, "reason": reason})["doubt"] == doubt
+    assert reading.check_read(q, p, {"status": "ok", "text": text, "score": score, "reason": reason})["doubt"] == doubt
 
 
 def test_blanks_are_counted_on_the_sheet_not_guessed():

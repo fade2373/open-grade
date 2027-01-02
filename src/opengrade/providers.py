@@ -17,12 +17,13 @@ from .plugins import builtin, registry
 from .store import home
 
 # 常用服务。models 是能看图的型号：第一个默认选中，说明写“省钱 / 更强 / 免费”；其他型号由界面向服务商现查。
+# quick 是关掉深度思考的参数，判卷时自动带上：慢十几倍，真卷子上并不更准。整理标准只做一次，不带它，让模型想透。
 # 型号会过时：2027-01 对照各家官方文档核过，改这里就行，不用动别处。keys 是拿密钥的网页。
 PRESETS = [
     {"name": "DeepSeek", "kind": "openai", "base_url": "https://api.deepseek.com", "keys": "https://platform.deepseek.com/api_keys",
-     "models": [["deepseek-flash", ""]], "extra": {"thinking": {"type": "disabled"}}},   # 深度思考慢十几倍，真卷子上并不更准
+     "models": [["deepseek-flash", ""]], "quick": {"thinking": {"type": "disabled"}}},
     {"name": "阿里云百炼（通义千问）", "kind": "openai", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-     "keys": "https://bailian.console.aliyun.com/?tab=model#/api-key", "models": [["qwen3.8-flash", "省钱"], ["qwen4-max", "更强"]]},
+     "keys": "https://bailian.console.aliyun.com/?tab=model#/api-key", "models": [["qwen4-max", "更准"], ["qwen3.8-flash", "省钱"]], "quick": {"enable_thinking": False}},
     {"name": "火山方舟（豆包）", "kind": "openai", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
      "keys": "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey", "models": [["doubao-seed-2-1-turbo-260628", ""]]},
     {"name": "智谱", "kind": "openai", "base_url": "https://open.bigmodel.cn/api/paas/v4", "keys": "https://open.bigmodel.cn/usercenter/apikeys",
@@ -210,13 +211,15 @@ def list_models(p):
         raise ProviderError("这个服务没有提供模型列表，请手动填写模型名") from None
 
 
-def chat(p, system, text, images, client=None, stop=None, retries=4):
-    """发一次图文请求，返回 (文本, {"input", "output"})。限流和临时故障自动退避重试。"""
+def chat(p, system, text, images, client=None, stop=None, retries=4, careful=False):
+    """发一次图文请求，返回 (文本, {"input", "output"})。限流和临时故障自动退避重试。careful=True 时允许模型深度思考。"""
     if not p["model"]:
         raise ProviderError(f"「{p['name']}」还没填模型名", fatal=True)
     adapter = adapter_of(p)
     url, body = adapter.request(p, system, text, [base64.b64encode(i).decode() for i in images])
-    body |= p.get("extra") or {}
+    quick = next((x["quick"] for x in PRESETS if x.get("quick") and x["base_url"] == p["base_url"]), {})
+    extra = p.get("extra") or {}
+    body |= {k: v for k, v in extra.items() if k not in quick} if careful else quick | extra
     own = client is None
     client = client or http_client(p)
     try:

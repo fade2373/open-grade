@@ -8,7 +8,7 @@ import json
 import re
 from importlib.resources import files
 
-from . import grading, i18n, imaging, providers
+from . import i18n, imaging, providers, reading
 from . import rubric as rb
 from .plugins import builtin
 
@@ -142,7 +142,7 @@ def save(ctx, got):
     ids = {w["id"] for w in weak_points(ctx, ink=False)}
     rows = [r for r in got.get("points") or [] if isinstance(r, dict) and str(r.get("id")) in ids] if isinstance(got, dict) else []
     if not rows:
-        raise grading.BadAnswer('没有可用的讲评。格式是 {"overall":"…","points":[{"id":"7.1","why":"…","teach":"…"}]}')
+        raise reading.BadAnswer('没有可用的讲评。格式是 {"overall":"…","points":[{"id":"7.1","why":"…","teach":"…"}]}')
     ctx.exam.put("lesson", {"overall": _sentence(got.get("overall")),
                             "points": {str(r["id"]): {"why": _sentence(r.get("why")), "teach": _sentence(r.get("teach"))} for r in rows}})
     return len(rows)
@@ -154,7 +154,7 @@ def write(ctx, profile):
     if not weak:
         raise ValueError("没有得分率偏低的题，不用写讲评")
     answer, usage = providers.chat(profile, SYSTEM + i18n.ask_in(i18n.of(ctx.state)), json.dumps(weak, ensure_ascii=False, indent=1), [])
-    return {"points": save(ctx, grading.parse_json(answer)), "usage": usage}
+    return {"points": save(ctx, reading.parse_json(answer)), "usage": usage}
 
 
 @builtin.exporter("lesson.html", "课堂讲评", "text/html; charset=utf-8", final=True)

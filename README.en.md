@@ -44,7 +44,7 @@ On macOS you can double-click `启动.command`, on Windows `启动.bat`. With Do
 | **1 Scheme** | Upload your answer key (Word, PDF or photos) and check the AI's draft, or click it in yourself | Groups multiple choice into one sheet and flags marks that don't match your key |
 | **2 Sheet** | Add a blank answer sheet, click “Let AI do it”, and check nothing was missed | Measures positions from the sheet itself, then cuts every paper along the same boxes |
 | **3 Papers** | Drop in the scans and choose how to match students | Straightens tilted, scaled or upside-down pages and flags the doubtful ones |
-| **4 AI marking** | Try 5 papers, then run the rest | One reading marks against the key. The other copies the handwriting blind first, then marks. Picks up where it stopped |
+| **4 AI marking** | Try 5 papers, then run the rest | Bubble answers are read by the program. Everything else gets up to three independent readings. Picks up where it stopped |
 | **5 You decide** | Look only at the disagreements | Groups identical answers so you can settle them in one go |
 | **6 Results** | Finalise and export | Excel, marked papers, and slides for going over the test |
 
@@ -61,15 +61,25 @@ One set of rules, in [`merge.py`](src/opengrade/merge.py). The first match wins.
 | Situation | Result |
 |---|---|
 | The teacher gave a score | The teacher's score |
-| The teacher put it on hold | Undecided |
-| A drawing, or a question set to “show me every paper” | Undecided until the teacher has looked |
-| The arbiter reached a clear view | Suggested mark filled in, teacher confirms |
-| Both readings agree (for multiple choice, on the same letter) and neither has doubts | That score |
-| They differ, are unsure, or could not read it | **Undecided. Never counted as zero** |
+| The teacher put it on hold, or took the whole question over | Undecided until the teacher has looked |
+| Readings one and two agree (for multiple choice, on the same letter) and neither has doubts | That score |
+| They disagree, but both AIs agree on a close-up, and that matches one of the first two | That score |
+| Two students wrote exactly the same thing but got different scores | **Undecided.** One of them must be wrong |
+| Anything else: still split, unsure, unreadable | **Undecided. Never counted as zero** |
 
-The two readings work differently on purpose. A model that sees the key can read messy writing but tends to see the right answer where there isn't one. A model that copies blind isn't misled, but is harsh on untidy writing. Their mistakes point in opposite directions, so agreement means something.
+The three readings look at the answer in different ways on purpose. The first marks against the key: good with messy writing, but it tends to see the right answer where there isn't one. The second copies blind, then marks: not misled, but harsh on untidy writing. The third zooms in on the one blank they can't agree on and asks both AIs again.
+
+Use two different providers. Asking the same model again in a fresh context repeats the same mistakes: one misread character came back wrong five times out of five, and another provider got it right at once.
+
+No question type is off limits. If AI turns out to be shaky on a question, the progress page says so and you can take it over with one click.
 
 Multiple choice is scored by code: the model only reads the letters. If you change the mark scheme, readings for that question expire, and the scores you set stay.
+
+## Bubble sheets
+
+If multiple choice is answered by filling bubbles, the program reads them itself: no AI, no tokens, and it works with no AI connected.
+
+There are no templates to set up. Add a blank sheet and it finds the bubbles, then labels them 1A, 1B… on the page so you can check. Before trusting itself it compares two papers with the AI, and hands the whole group to the AI if they don't match. Faint marks, erasures and double marks go to you. Results land in the same review, scores and class slides as every other question.
 
 ## Models
 
@@ -89,7 +99,8 @@ Student work is personal data. Please follow the rules of your school and countr
 ## Limits
 
 - AI makes mistakes, and two readings can share the same one. Try a few papers and compare them with your own marking first.
-- Tried on one real physics test so far: 8 papers, 624 blanks, DeepSeek for both readings. About 85% passed without the teacher, and about 98% of those matched the marks already on record. Most of that record also came from an earlier AI double reading that the teacher had corrected, so treat this as agreement, not accuracy. One test is a small sample; your handwriting and subject will differ.
+- Tried on one real physics test so far: 8 papers, 624 blanks, DeepSeek plus Qwen. 97% were settled without the teacher, leaving 19. Of the settled ones 97% match the marks already on record. We checked every difference: most are about strictness, and about 5 are real mistakes. One test is a small sample; your subject and handwriting will differ.
+- Bubble reading has been tried on two real scans and on simulated cards.
 - Not yet tested in the field: other models, overprinting on real printers, the Docker image, and double-click start on Windows. Reports are very welcome.
 
 ## Extend it

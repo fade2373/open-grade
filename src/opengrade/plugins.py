@@ -84,7 +84,7 @@ class Host:
         return self._add("exporter", name, replace, title=title, mime=mime, final=final)
 
     def judge(self, name, title, about="", online=False, replace=False):
-        """一个判读器，可以代替大模型当一阅、二阅或仲裁：fn(ctx, paper, question, points, image) -> 判读列表。
+        """一个判读器，可以代替大模型当一阅、二阅或三阅：fn(ctx, paper, question, points, image) -> 判读列表。
 
         image 是遮好姓名的题图（PIL）。返回值和模型输出同一格式，经过同一套校验。
         """

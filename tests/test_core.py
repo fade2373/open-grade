@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from opengrade import grading, imaging, merge, report
+from opengrade import imaging, merge, reading, report
 from opengrade import rubric as rb
 
 
@@ -73,7 +73,11 @@ def test_merge_rules():
     assert cell({"A": read(2), "B": read(None, "unclear")})["source"] == "doubt"
     assert cell({"A": read(2), "B": read(2, doubt="字迹潦草")})["source"] == "doubt"  # 同分但有疑问仍要看
     c = cell({"A": read(2), "B": read(1), "C": read(1)})
-    assert (c["source"], c["score"], c["suggest"]) == ("arbitrated", None, 1)
+    assert (c["source"], c["score"]) == ("arbitrated", 1)                     # 三阅和其中一遍对得上，就定了
+    c = cell({"A": read(2), "B": read(1), "C": read(0)})
+    assert (c["source"], c["score"], c["suggest"]) == ("conflict", None, 0)     # 三家三个分，交给老师
+    assert cell({"A": read(2), "B": read(1), "C": read(None, "dispute")})["source"] == "conflict"
+    assert cell({"C": read(2)})["score"] is None                                # 前两遍没判，三阅不算数
     assert cell({"A": read(2, fp="old"), "B": read(2, fp="old")})["source"] == "stale"
 
 
@@ -88,9 +92,42 @@ def test_teacher_wins_and_hold_never_zero():
     assert (gone["source"], gone["score"]) == ("stale", None)
 
 
-def test_drawing_always_needs_teacher():
-    c = cell({"A": read(2), "B": read(2)}, question=q("drawing"))
+def test_question_taken_over_by_teacher():
+    """哪种题都一样：默认两遍一致就过；老师说这题我来判，才每份都要老师点头。"""
+    assert cell({"A": read(2), "B": read(2)}, question=q("drawing"))["source"] == "agreed"
+    c = cell({"A": read(2), "B": read(2)}, question=q("drawing", review="always"))
     assert (c["source"], c["score"], c["suggest"]) == ("always", None, 2)
+
+
+def test_same_answer_gets_the_same_score():
+    """两个学生写得一样、分却不同，一定有一个不对。AI 定的退回给老师；老师定过的不动，其余按它给建议。"""
+    def c(text, score, source="agreed"):
+        return {"reads": {k: {"text": text, "fresh": True} for k in "AB"}, "score": score, "suggest": score, "source": source}
+    row = [c("穿厚衣服", 1), c("穿厚衣服。", 0), c("穿防晒服", 0)]
+    merge.even_out(row)
+    assert [(x["source"], x["score"]) for x in row] == [("uneven", None), ("uneven", None), ("agreed", 0)]
+    row = [c("穿厚衣服", 1, "teacher"), c("穿厚衣服", 0), c("穿厚衣服", 1)]
+    merge.even_out(row)
+    assert [(x["source"], x["score"], x["suggest"]) for x in row] == [("teacher", 1, 1), ("uneven", None, 1), ("agreed", 1, 1)]
+    row = [c("x", 1, "teacher"), c("x", 0, "teacher"), c("x", 1)]
+    merge.even_out(row)
+    assert [x["score"] for x in row] == [1, 0, 1]
+
+
+def test_quality_flags_shaky_questions_only():
+    from opengrade import quality
+    quiz = rb.normalize({"questions": [{"id": str(i), "type": "fill", "points": [{"id": str(i), "max": 2, "answer": "x"}]} for i in (1, 2, 3)]})
+    papers = [{"id": f"P{n}"} for n in range(10)]
+    def one(a, b, teacher=None):
+        reads = {k: read(s) | {"fresh": True} for k, s in (("A", a), ("B", b))}
+        return {"reads": reads, "source": "teacher" if teacher is not None else "agreed", "score": a if teacher is None else teacher}
+    cells = {}
+    for n in range(10):
+        cells[f"P{n}/1"] = one(2, 2)                                # 判得稳
+        cells[f"P{n}/2"] = one(2, 0 if n < 5 else 2)                # 两遍常常谈不拢
+        cells[f"P{n}/3"] = one(2, 2, teacher=0 if n < 2 else 2) if n < 6 else one(2, 2)   # 看着一致，可老师抽查改了不少
+    got = {x["id"]: x["weak"] for x in quality.by_question({"rubric": quiz, "papers": papers, "cells": cells, "info": {"reads": 2}})}
+    assert got == {"1": False, "2": True, "3": True}
 
 
 @pytest.mark.parametrize("raw", [
@@ -98,22 +135,22 @@ def test_drawing_always_needs_teacher():
     {"id": "1", "status": "ok", "score": 2, "text": "x", "reason": ""}, {"id": "1", "status": "blank", "text": "有字"}, {"id": "1", "status": "great", "score": 2}])
 def test_bad_ai_row_rejected(raw):
     question = q()
-    with pytest.raises(grading.BadAnswer):
-        grading.check_read(question, question["points"][0], raw)
+    with pytest.raises(reading.BadAnswer):
+        reading.check_read(question, question["points"][0], raw)
 
 
 def test_unclear_drops_score():
     question = q()
-    got = grading.check_read(question, question["points"][0], {"id": "1", "status": "unclear", "score": 2, "text": "", "reason": "", "doubt": "墨迹"})
+    got = reading.check_read(question, question["points"][0], {"id": "1", "status": "unclear", "score": 2, "text": "", "reason": "", "doubt": "墨迹"})
     assert got["score"] is None
 
 
 def test_answer_needs_every_point():
     question = q()
-    with pytest.raises(grading.BadAnswer):
-        grading.parse_answer(question, question["points"], '{"points":[]}')
+    with pytest.raises(reading.BadAnswer):
+        reading.parse_answer(question, question["points"], '{"points":[]}')
     ok = '```json\n{"points":[{"id":"1","status":"ok","text":"x","score":"2","reason":"r","doubt":""}]}\n```'
-    assert grading.parse_answer(question, question["points"], ok)[0]["score"] == 2
+    assert reading.parse_answer(question, question["points"], ok)[0]["score"] == 2
 
 
 @pytest.fixture(scope="module")

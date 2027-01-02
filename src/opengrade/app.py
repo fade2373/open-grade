@@ -15,14 +15,14 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import __version__, annotate, api, demo, exchange, exporters, grading, i18n, identify, imaging, lesson, merge, plugins, providers, report, word
+from . import __version__, annotate, api, demo, drafting, exchange, exporters, grading, i18n, identify, imaging, jobs, lesson, merge, omr, plugins, providers, quality, reading, report, word
 from . import rubric as rb
 from .store import Conflict, Exam, NotFound, parse_roster
 
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD = 1 << 30
 LOCAL = {"127.0.0.1", "localhost", "::1"}
-jobs = grading.Jobs()
+queue = jobs.Jobs()
 
 
 class ExamIn(BaseModel):
@@ -138,7 +138,7 @@ def create_app(token=None, port=None):
         async def handler(request, exc):
             return JSONResponse({"error": str(exc) or type(exc).__name__}, code)
         return handler
-    for kind, code in ((Conflict, 409), (grading.Busy, 409), (NotFound, 404), (ValueError, 400), (providers.ProviderError, 502)):
+    for kind, code in ((Conflict, 409), (jobs.Busy, 409), (NotFound, 404), (ValueError, 400), (providers.ProviderError, 502)):
         app.add_exception_handler(kind, fail(code))
 
     @app.exception_handler(HTTPException)
@@ -153,8 +153,8 @@ def create_app(token=None, port=None):
         return JSONResponse({"error": f"参数不对：{'.'.join(map(str, e['loc'][1:]))} {e['msg']}"}, 400)
 
     def idle(exam_id):
-        if jobs.running(exam_id):
-            raise grading.Busy("后台任务还在进行，请等它结束再改")
+        if queue.running(exam_id):
+            raise jobs.Busy("后台任务还在进行，请等它结束再改")
 
     def download(content, name, mime):
         return Response(content, media_type=mime, headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
@@ -182,7 +182,7 @@ def create_app(token=None, port=None):
             profiles = [resolve_profile(p) for p in body.profiles]
             ids = {p["id"] for p in profiles} | {"plugin:" + j["name"] for j in plugins.registry.all("judge")}
             providers.save_settings({"plugins": providers.load_settings()["plugins"], "profiles": profiles, "concurrency": body.concurrency,
-                                     "readers": {k: body.readers.get(k) if body.readers.get(k) in ids else None for k in "ABC"}})
+                                     "readers": {k: body.readers.get(k) if body.readers.get(k) in (ids | {"none"} if k == "C" else ids) else None for k in "ABC"}})
         return providers.public_settings()
 
     @app.get("/api/plugins")
@@ -222,7 +222,7 @@ def create_app(token=None, port=None):
             cells = st["cells"].values()
             out.append({"id": e.id, **st["info"], "papers": len(st["papers"]), "questions": len(st["rubric"]["questions"]),
                         "full": rb.total(st["rubric"]), "template": bool(st["template"]["pages"]), "cells": len(st["cells"]), "pending": sum(c["score"] is None for c in cells),
-                        "job": jobs.get(e.id)})
+                        "job": queue.get(e.id)})
         return out
 
     @app.post("/api/exams", status_code=201)
@@ -241,7 +241,7 @@ def create_app(token=None, port=None):
         _, rubric_rev = e.get("rubric", with_rev=True)
         _, template_rev = e.get("template", with_rev=True)
         digest, snaps = merge.score_digest(st), e.snapshots()
-        return st | {"id": eid, "rubric_rev": rubric_rev, "template_rev": template_rev, "job": jobs.get(eid), "demo": demo.is_demo(e),
+        return st | {"id": eid, "rubric_rev": rubric_rev, "template_rev": template_rev, "job": queue.get(eid), "demo": demo.is_demo(e),
                      "problems": merge.finalize_problems(st), "snapshots": [s | {"current": s["digest"] == digest} for s in snaps]}
 
     @app.patch("/api/exams/{eid}")
@@ -261,11 +261,11 @@ def create_app(token=None, port=None):
 
     @app.get("/api/exams/{eid}/job")
     def job(eid: str):
-        return {"job": jobs.get(eid)}
+        return {"job": queue.get(eid)}
 
     @app.delete("/api/exams/{eid}/job")
     def cancel(eid: str):
-        jobs.cancel(eid)
+        queue.cancel(eid)
         return {"ok": True}
 
     # ---------- 评分标准 ----------
@@ -311,7 +311,7 @@ def create_app(token=None, port=None):
             raise ValueError("请上传试卷或答案，或者粘贴文字")
         if len(images) > 20:
             raise ValueError("一次最多 20 页，请只传答案页")
-        rubric, usage, stated = grading.draft_rubric(providers.profile(profile_id), text, images, lang)
+        rubric, usage, stated = drafting.draft_rubric(providers.profile(profile_id), text, images, lang)
         return {"rubric": rubric, "usage": usage, "stated": stated}
 
     # ---------- 答题卡模板 ----------
@@ -358,7 +358,10 @@ def create_app(token=None, port=None):
             if kind not in ("bubble", "write") or not isinstance(digits, int) or not 1 <= digits <= 20:
                 raise ValueError("考号区要选填涂或手写，位数为 1 到 20")
             number = boxes([body.number], n, "考号区")[0] | {"kind": kind, "digits": digits}
-        return {"rev": e.put("template", t | {"regions": regions, "masks": boxes(body.masks, n, "姓名区"), "total": total, "number": number}, body.rev)}
+            before = t.get("number") or {}
+            if kind == "bubble" and any(number[k] != before.get(k) for k in "page x y w h".split()):    # 新画的框，位数自动数
+                number["digits"] = omr.digits(imaging.page_image(str(e.dir / "template" / t["pages"][number["page"]]["file"])), number) or digits
+        return {"rev": e.put("template", t | {"regions": regions, "masks": boxes(body.masks, n, "姓名区"), "total": total, "number": number}, body.rev), "number": number}
 
     @app.post("/api/exams/{eid}/template/draft")
     def draft_regions(eid: str):
@@ -374,7 +377,7 @@ def create_app(token=None, port=None):
         who = providers.profile(providers.load_settings()["readers"]["A"])
         if who["kind"] == "plugin":
             raise ValueError("一阅用的是插件，不能帮忙圈题。请自己圈，或给一阅换一个 AI")
-        return grading.draft_regions(who, rubric, pages)
+        return drafting.draft_regions(who, rubric, pages)
 
     @app.get("/api/exams/{eid}/template/{n}.jpg")
     def template_image(eid: str, n: int, w: int | None = None):
@@ -450,7 +453,7 @@ def create_app(token=None, port=None):
             ready = [flat[i:i + n] for i in range(0, len(flat), n)]
             ids = e.add_papers(ready)
             return {"papers": len(ids), "check": sum(any(not g["ok"] for g in p) for p in ready)}
-        return jobs.start(eid, "scan", "导入扫描件", work)
+        return queue.start(eid, "scan", "导入扫描件", work)
 
     @app.post("/api/exams/{eid}/papers/{pid}/swap")
     def swap(eid: str, pid: str):
@@ -490,7 +493,7 @@ def create_app(token=None, port=None):
     def start_identify(eid: str, body: IdentifyIn):
         """识别试卷是谁的，结果放在后台任务的 result 里，只是建议；确认后用 assign 提交。"""
         e = Exam(eid)
-        return jobs.start(eid, "identify", "识别学生", identify.run(e, body.method, body.profile_id, body.everyone))
+        return queue.start(eid, "identify", "识别学生", identify.run(e, body.method, body.profile_id, body.everyone))
 
     @app.get("/api/exams/{eid}/identifiers")
     def identifiers(eid: str):
@@ -533,7 +536,23 @@ def create_app(token=None, port=None):
         st = merge.state(Exam(eid))
         only = [p["id"] for p in st["papers"]][:body.sample] if body.sample else None
         missing = [q["id"] for q in st["rubric"]["questions"] if not st["template"]["regions"].get(q["id"])]
-        return {"calls": {r: len(grading.plan(st, r, body.questions, only, body.force)) for r in body.readers}, "no_region": missing}
+        filled = grading.bubbles(Exam(eid), st)
+        team = grading.panel(providers.load_settings())
+        return {"calls": {r: len(grading.plan(st, r, body.questions, only, body.force, without=filled)) if r != "C" or team else 0 for r in body.readers},
+                "no_region": missing, "third": bool(team),
+                "bubbles": sum(len(cells) for _, cells in filled.values()), "only_bubbles": all(q["id"] in filled for q in st["rubric"]["questions"]),
+                "unread": sum(len(todo) for _, q, todo in grading.plan(st, "A", body.questions, only, body.force) if q["id"] in filled)}
+
+    @app.get("/api/exams/{eid}/quality")
+    def how_good(eid: str):
+        """每道题 AI 判得靠不靠谱：两遍谈不拢几处、老师改了几处、要不要老师接手。"""
+        return {"questions": quality.by_question(merge.state(Exam(eid)))}
+
+    @app.get("/api/exams/{eid}/bubbles")
+    def bubbles(eid: str):
+        """答题卡上认出来的填涂格，给页面核对题号用。"""
+        e = Exam(eid)
+        return {"bubbles": {q: {"page": page, "cells": cells} for q, (page, cells) in grading.bubbles(e, merge.state(e)).items()}}
 
     @app.get("/api/exams/{eid}/progress")
     def progress(eid: str):
@@ -557,8 +576,8 @@ def create_app(token=None, port=None):
             raise ValueError("这些题还没在答题卡上画框：" + "、".join(missing))
         only = [p["id"] for p in st["papers"]][:body.sample] if body.sample else None
         use_demo = demo.is_demo(e) and not any(providers.load_settings()["readers"].values())
-        work = grading.run(e, body.readers, body.questions, only, body.force, demo.judge if use_demo else grading.judge)
-        return jobs.start(eid, "grade", "AI 阅卷", work)
+        work = grading.run(e, body.readers, body.questions, only, body.force, demo.judge if use_demo else reading.judge)
+        return queue.start(eid, "grade", "AI 阅卷", work)
 
     @app.get("/api/exams/{eid}/tasks.zip")
     def tasks(eid: str, reader: Literal["A", "B", "C"] = "A", q: str | None = None):

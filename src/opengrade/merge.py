@@ -1,18 +1,19 @@
-"""把两阅、仲裁、教师决定合成每个评分点的当前状态。这里是全系统唯一的合分规则。
+"""把两阅、三阅、教师决定合成每个评分点的当前状态。这里是全系统唯一的合分规则。
 
-优先级：教师给分 > 两阅一致建议。其余一律待核，绝不把缺分当零分。
-仲裁只给建议分，仍由老师确认：剩下的都是最难认的字，真卷子上 AI 仲裁三处里会错一处，不能让它说了算。
+优先级：教师给分 > 两阅一致 > 三阅定的。其余一律待核，绝不把缺分当零分。
+三阅自己说了不算：它是几家 AI 一致的意见，还得和前两遍中的一遍对得上，才定分。
 """
 import hashlib
 import json
+import re
 
 from . import rubric as rb
 
 GRADED = ("ok", "blank")
 STATUS = {"ok": "可判分", "blank": "确实空白", "unclear": "识别不清", "image": "图像或切题有问题", "dispute": "评分标准有争议"}
-SOURCES = {"teacher": "教师已定", "held": "暂留", "agreed": "两阅一致", "single": "单阅建议", "arbitrated": "仲裁建议",
-           "conflict": "两阅分歧", "doubt": "AI 拿不准", "always": "须教师过目", "missing": "还没判", "stale": "标准或图像已变"}
-PENDING = ("held", "conflict", "doubt", "arbitrated", "always", "missing", "stale")
+SOURCES = {"teacher": "教师已定", "held": "暂留", "agreed": "两阅一致", "single": "单阅建议", "arbitrated": "三阅定的",
+           "conflict": "两阅分歧", "uneven": "同样的答案给了不同的分", "doubt": "AI 拿不准", "always": "须教师过目", "missing": "还没判", "stale": "标准或图像已变"}
+PENDING = ("held", "conflict", "uneven", "doubt", "always", "missing", "stale")
 
 
 def fingerprint(rubric, question, point, template, paper):
@@ -29,32 +30,35 @@ def tidy(n):
     return int(n) if n is not None and n == int(n) else n if n is None else round(n, 4)
 
 
-def _usable(read):
+def usable(read):
     return read["status"] in GRADED and read["score"] is not None and not read["doubt"]
 
 
+def _agree(a, b, choice):
+    """两个意见算不算一致。选择题还要认成同一个字母：一个看成 D、一个看成 B，虽然都是 0 分，说明至少有一个认错了。"""
+    return usable(a) and usable(b) and a["score"] == b["score"] and not (choice and rb.choice_letters(a["text"]) != rb.choice_letters(b["text"]))
+
+
 def _from_reads(reads, fp, mode, choice=False):
-    """返回 (来源, 建议分)。"""
+    """返回 (来源, 建议分, 定没定)。"""
     fresh = {k: r for k, r in reads.items() if r["fingerprint"] == fp}
-    a, b, c = (fresh.get(k) for k in "ABC")
-    if c and _usable(c):
-        return "arbitrated", c["score"]
-    wanted = [a] if mode == 1 else [a, b]
-    have = [r for r in wanted if r]
+    wanted, c = ["A"] if mode == 1 else ["A", "B"], fresh.get("C")
+    have = [fresh[k] for k in wanted if k in fresh]
     if len(have) < len(wanted):
-        return ("stale" if reads and not have else "missing"), None
-    if any(not _usable(r) for r in have):
-        return "doubt", None
-    if mode == 1:
-        return "single", a["score"]
-    # 选择题还要认成同一个字母：一个看成 D、一个看成 B，虽然都是 0 分，说明至少有一个认错了
-    same = a["score"] == b["score"] and not (choice and rb.choice_letters(a["text"]) != rb.choice_letters(b["text"]))
-    return ("agreed", a["score"]) if same else ("conflict", None)
+        return ("stale" if reads and not have else "missing"), None, False
+    if mode == 1 and usable(have[0]):
+        return "single", have[0]["score"], True
+    if mode == 2 and _agree(*have, choice):
+        return "agreed", have[0]["score"], True
+    if c and usable(c):
+        settled = any(r["score"] == c["score"] and (not choice or rb.choice_letters(r["text"]) == rb.choice_letters(c["text"])) for r in have)
+        return ("arbitrated" if settled else "conflict"), c["score"], settled
+    return ("conflict" if all(usable(r) for r in have) else "doubt"), None, False
 
 
 def cell(question, point, reads, decision, fp, mode):
-    source, suggest = _from_reads(reads, fp, mode, question["type"] == "choice")
-    out = {"source": source, "score": suggest, "suggest": suggest, "revision": decision["revision"] if decision else 0}
+    source, suggest, settled = _from_reads(reads, fp, mode, question["type"] == "choice")
+    out = {"source": source, "score": suggest if settled else None, "suggest": suggest, "revision": decision["revision"] if decision else 0}
     if decision and decision["action"] == "score":
         if decision["score"] in point["levels"]:
             return out | {"source": "teacher", "score": decision["score"]}
@@ -63,9 +67,24 @@ def cell(question, point, reads, decision, fp, mode):
         return out | {"source": "held", "score": None}
     if question["review"] == "always" and suggest is not None:
         return out | {"source": "always", "score": None}
-    if source == "arbitrated":
-        return out | {"score": None}
     return out
+
+
+def even_out(cells):
+    """同一个空写得一字不差，分数就该一样。不一样时，AI 定的都退回给老师；老师给过分的，拿老师的分当建议。"""
+    groups = {}
+    for c in cells:
+        texts = {re.sub(r"[\s，,。.;；、]+", "", r["text"]).lower() for k, r in c["reads"].items() if r["fresh"] and k in "AB"}
+        words = texts.pop() if len(texts) == 1 else ""
+        if words and c["score"] is not None:
+            groups.setdefault(words, []).append(c)
+    for same in groups.values():
+        given = {c["score"] for c in same if c["source"] == "teacher"}
+        if len({c["score"] for c in same}) < 2 or len(given) > 1:      # 老师自己就给了两种分，那是有意的
+            continue
+        for c in same:
+            if c["source"] != "teacher" and c["score"] not in given:
+                c.update(source="uneven", score=None, suggest=next(iter(given), None))
 
 
 def mark_of(c, reads, fp, drawn, pages):
@@ -76,31 +95,39 @@ def mark_of(c, reads, fp, drawn, pages):
     return max(spots, key=lambda s: s[:3])[3] | {"by": "ai"} if spots else None
 
 
+def total_of(rubric, pid, cells):
+    """一份试卷的得分区间：low 是已定的分，high 是没定的都按满分算。"""
+    t = {"low": 0, "high": 0, "pending": 0, "questions": {}}
+    for q, p in rb.iter_points(rubric):
+        score = cells[f"{pid}/{p['id']}"]["score"]
+        for bucket in (t, t["questions"].setdefault(q["id"], {"low": 0, "high": 0, "pending": 0})):
+            bucket["low"] = tidy(bucket["low"] + (score or 0))
+            bucket["high"] = tidy(bucket["high"] + (p["max"] if score is None else score))
+            bucket["pending"] += score is None
+    return t
+
+
 def state(exam):
     """整场考试的当前状态，复核、统计、导出都从这里取数。"""
     rubric, template, info = exam.get("rubric"), exam.get("template"), exam.get("info")
     reads, decisions, papers, drawn = exam.latest_reads(), exam.latest_decisions(), exam.papers(), exam.latest_marks()
-    cells, totals = {}, {}
-    for paper in papers:
-        pid = paper["id"]
-        t = {"low": 0, "high": 0, "pending": 0, "questions": {}}
-        for q, p in rb.iter_points(rubric):
-            fp = fingerprint(rubric, q, p, template, paper)
-            mine = {r: reads[pid, p["id"], r] for r in "ABC" if (pid, p["id"], r) in reads}
-            c = cell(q, p, mine, decisions.get((pid, p["id"])), fp, info["reads"])
-            c["score"], c["suggest"] = tidy(c["score"]), tidy(c["suggest"])
-            c["fingerprint"] = fp
-            c["mark"] = mark_of(c, mine, fp, drawn.get((pid, p["id"])), paper["pages"])
+    cells = {}
+    for q, p in rb.iter_points(rubric):
+        row = []
+        for paper in papers:
+            key, fp = (paper["id"], p["id"]), fingerprint(rubric, q, p, template, paper)
+            mine = {r: reads[key + (r,)] for r in "ABC" if key + (r,) in reads}
+            c = cell(q, p, mine, decisions.get(key), fp, info["reads"])
+            c |= {"score": tidy(c["score"]), "suggest": tidy(c["suggest"]), "fingerprint": fp}
             c["reads"] = {k: {f: r[f] for f in ("status", "text", "reason", "doubt", "model")} | {"score": tidy(r["score"]), "fresh": r["fingerprint"] == fp}
                           for k, r in mine.items()}
-            cells[f"{pid}/{p['id']}"] = c
-            for bucket in (t, t["questions"].setdefault(q["id"], {"low": 0, "high": 0, "pending": 0})):
-                bucket["low"] += c["score"] or 0
-                bucket["high"] += p["max"] if c["score"] is None else c["score"]
-                bucket["pending"] += c["score"] is None
-        for bucket in (t, *t["questions"].values()):
-            bucket["low"], bucket["high"] = tidy(bucket["low"]), tidy(bucket["high"])
-        totals[pid] = t
+            cells[f"{key[0]}/{key[1]}"] = c
+            row.append((c, mine, fp, key, paper))
+        if q["type"] in ("fill", "open"):
+            even_out([c for c, *_ in row])
+        for c, mine, fp, key, paper in row:
+            c["mark"] = mark_of(c, mine, fp, drawn.get(key), paper["pages"])
+    totals = {paper["id"]: total_of(rubric, paper["id"], cells) for paper in papers}
     return {"info": info, "rubric": rubric, "template": template, "papers": papers, "students": exam.students(),
             "cells": cells, "totals": totals}
 

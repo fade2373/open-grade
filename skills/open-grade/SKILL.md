@@ -81,10 +81,14 @@ curl -s $BASE/exams/$ID/identify -H 'Content-Type: application/json' -d '{"metho
 老师在设置里接了 AI：
 
 ```bash
-curl -s $BASE/exams/$ID/runs -H 'Content-Type: application/json' -d '{"readers":["A","B"],"sample":5}'   # 先试 5 份
+curl -s $BASE/exams/$ID/runs -H 'Content-Type: application/json' -d '{"readers":["A","B","C"],"sample":5}'   # 先试 5 份
 ```
 
 试判请老师看过再去掉 `sample` 判全部。会产生费用，先告诉老师请求次数（`POST /runs/plan`）。
+
+- `C` 是三阅，只看前两遍谈不拢的。`plan` 返回 `third: false` 时去掉它，那说明只接了一家 AI，劝老师再接一家。
+- 填涂选择题由程序直接读，不用 AI，`plan` 里的 `bubbles` 是题数。
+- 判完看 `GET /exams/$ID/quality`，`weak` 的题 AI 判得不稳，建议老师整题自己判。
 
 没接 AI，由你来判：
 
@@ -125,4 +129,4 @@ curl -s -X PUT $BASE/exams/$ID/lesson -H 'Content-Type: application/json' -d '{"
 
 ## 汇报时说什么
 
-说清楚：判了几份、几处两遍一致、几处等老师定、有没有失败或没对准的。没做完的如实说，不要把“AI 判完”说成“改完了”。
+说清楚：判了几份、几处自动定了、几处等老师定、有没有失败或没对准的。没做完的如实说，不要把“AI 判完”说成“改完了”。

@@ -121,11 +121,11 @@ export const actions = {
     if (k === 'max') { const p = q.points[j], mode = modeOf(q), s = mode === 'half' ? .5 : 1; p.max = Math.max(s, +p.max + by * s); p.levels = levels(p.max, mode); }
     redraw();
   },
-  seg(b) { const { k, i, v } = b.dataset, q = R.questions[i]; if (k === 'type') { q.type = v; q.review = v === 'drawing' ? 'always' : 'auto'; } else { q._mode = v; if (v !== 'custom') q.points.forEach(p => p.levels = levels(p.max, v)); } redraw(); },
+  seg(b) { const { k, i, v } = b.dataset, q = R.questions[i]; if (k === 'type') { q.type = v; } else { q._mode = v; if (v !== 'custom') q.points.forEach(p => p.levels = levels(p.max, v)); } redraw(); },
   add(b) {
     const t = b.dataset.t, n = nextId();
     if (t === 'choice') { const base = tr`选择题`, id = R.questions.some(q => q.id === base) ? `${base}${R.questions.length + 1}` : base; R.questions.push({ id, type: t, title: '', stem: '', review: 'auto', points: Array.from({ length: 10 }, (_, k) => blankChoice(+n + k)) }); open = -1; }
-    else { R.questions.push({ id: n, type: t, title: '', stem: '', review: t === 'drawing' ? 'always' : 'auto', points: [{ id: n, label: '', max: 2, levels: t === 'fill' ? [0, 2] : [0, 1, 2], answer: '', criterion: '' }] }); open = R.questions.length - 1; }
+    else { R.questions.push({ id: n, type: t, title: '', stem: '', review: 'auto', points: [{ id: n, label: '', max: 2, levels: t === 'fill' ? [0, 2] : [0, 1, 2], answer: '', criterion: '' }] }); open = R.questions.length - 1; }
     redraw(); const last = $$('.qcard').at(-1); last.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (t !== 'choice') $('[data-g=answer]', last).focus();
   },
   addp(b) { const q = R.questions[b.dataset.i], last = q.points.at(-1); if (q.points.length === 1 && last.id === q.id) last.id = q.id + '.1'; let n = q.points.length + 1; while (numbersHas(`${q.id}.${n}`)) n++; q.points.push({ id: `${q.id}.${n}`, label: `(${n})`, max: last.max, levels: [...last.levels], answer: '', criterion: '' }); if (!q.points[0].label) q.points[0].label = '(1)'; redraw(); $$('.qcard.open [data-g=answer]').at(-1).focus(); },

@@ -22,7 +22,7 @@ def setup(og):
         return "\\n".join(lines)
 
     # 还可以：
-    #   @og.judge(...)       判读器，代替大模型当一阅、二阅或仲裁
+    #   @og.judge(...)       判读器，代替大模型当一阅、二阅或三阅
     #   @og.identifier(...)  认学生的办法，比如扫二维码
     #   @og.model(...)       新的模型协议
     #   @og.on("exam.finalized")  定稿、给分等事件
@@ -62,7 +62,7 @@ def check(target, online=False):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         os.environ["OPENGRADE_HOME"] = tmp
         try:
-            from . import api, demo, grading, merge, plugins
+            from . import api, demo, merge, plugins, reading
             from . import exporters as _exporters  # noqa: F401  先注册内置功能，才能发现重名
             pid = "file:check"
             state = plugins.enable(pid, lambda: plugins.load_file(path, "check"))
@@ -87,7 +87,7 @@ def check(target, online=False):
                         step(title, run)
                     elif kind == "judge":
                         for q in st["rubric"]["questions"]:
-                            step(f"{title} 第 {q['id']} 题", lambda q=q, x=x: grading.judge(
+                            step(f"{title} 第 {q['id']} 题", lambda q=q, x=x: reading.judge(
                                 exam, st, {"kind": "plugin", "plugin": x["name"], "name": x["title"]}, st["papers"][0], q, q["points"], "A") and "")
                     elif kind == "identifier":
                         missing = x["ready"](ctx) if x["ready"] else ""
