@@ -89,7 +89,7 @@ Student work is personal data. Please follow the rules of your school and countr
 ## Limits
 
 - AI makes mistakes, and two readings can share the same one. Try a few papers and compare them with your own marking first.
-- Tried on one real physics test so far: 8 papers, 624 blanks, DeepSeek for both readings. About 85% passed without the teacher, and about 98% of those matched the teacher's own marks. One test is a small sample; your handwriting and subject will differ.
+- Tried on one real physics test so far: 8 papers, 624 blanks, DeepSeek for both readings. About 85% passed without the teacher, and about 98% of those matched the marks already on record. Most of that record also came from an earlier AI double reading that the teacher had corrected, so treat this as agreement, not accuracy. One test is a small sample; your handwriting and subject will differ.
 - Not yet tested in the field: other models, overprinting on real printers, the Docker image, and double-click start on Windows. Reports are very welcome.
 
 ## Extend it
