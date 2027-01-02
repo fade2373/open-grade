@@ -12,9 +12,10 @@ from urllib.parse import quote, urlsplit
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import __version__, annotate, api, demo, exchange, exporters, grading, i18n, identify, imaging, lesson, merge, plugins, providers, report
+from . import __version__, annotate, api, demo, exchange, exporters, grading, i18n, identify, imaging, lesson, merge, plugins, providers, report, word
 from . import rubric as rb
 from .store import Conflict, Exam, NotFound, parse_roster
 
@@ -87,7 +88,7 @@ class RunIn(BaseModel):
 class SettingsIn(BaseModel):
     profiles: list[dict]
     readers: dict[Literal["A", "B", "C"], str | None]
-    concurrency: int = Field(4, ge=1, le=32)
+    concurrency: int = Field(8, ge=1, le=32)
 
 
 class PluginIn(BaseModel):
@@ -299,14 +300,19 @@ def create_app(token=None, port=None):
         """让 AI 从试卷或答案起草评分标准，只返回草稿。"""
         images = []
         for f in files:
-            for img, _ in imaging.pages_of(f.filename or "", f.file.read()):
-                images.append(imaging.to_jpg(imaging.shrink(img, 2000)))
+            name, content = f.filename or "", f.file.read()
+            if name.lower().endswith(".docx"):
+                words, pages = word.read(name, content)
+                text += f"\n\n【{name}】\n{words}"
+            else:
+                pages = [img for img, _ in imaging.pages_of(name, content)]
+            images += [imaging.to_jpg(imaging.shrink(img, 2000)) for img in pages]
         if not images and not text.strip():
             raise ValueError("请上传试卷或答案，或者粘贴文字")
         if len(images) > 20:
             raise ValueError("一次最多 20 页，请只传答案页")
-        rubric, usage = grading.draft_rubric(providers.profile(profile_id), text, images, lang)
-        return {"rubric": rubric, "usage": usage}
+        rubric, usage, stated = grading.draft_rubric(providers.profile(profile_id), text, images, lang)
+        return {"rubric": rubric, "usage": usage, "stated": stated}
 
     # ---------- 答题卡模板 ----------
     @app.post("/api/exams/{eid}/template/pages")
@@ -353,6 +359,22 @@ def create_app(token=None, port=None):
                 raise ValueError("考号区要选填涂或手写，位数为 1 到 20")
             number = boxes([body.number], n, "考号区")[0] | {"kind": kind, "digits": digits}
         return {"rev": e.put("template", t | {"regions": regions, "masks": boxes(body.masks, n, "姓名区"), "total": total, "number": number}, body.rev)}
+
+    @app.post("/api/exams/{eid}/template/draft")
+    def draft_regions(eid: str):
+        """让一阅的 AI 在空白答题卡上找每道题的位置，只返回建议。"""
+        e = Exam(eid)
+        t, rubric = e.get("template"), e.get("rubric")
+        if not t["pages"] or not rubric["questions"]:
+            raise ValueError("先填好评分标准，再放空白答题卡")
+        pages = []
+        for p in t["pages"]:
+            with Image.open(e.dir / "template" / p["file"]) as img:
+                pages.append(img.convert("RGB"))
+        who = providers.profile(providers.load_settings()["readers"]["A"])
+        if who["kind"] == "plugin":
+            raise ValueError("一阅用的是插件，不能帮忙圈题。请自己圈，或给一阅换一个 AI")
+        return grading.draft_regions(who, rubric, pages)
 
     @app.get("/api/exams/{eid}/template/{n}.jpg")
     def template_image(eid: str, n: int, w: int | None = None):

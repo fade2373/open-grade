@@ -58,6 +58,8 @@ def pages_of(name, content):
                     raise ImageError(f"{name} 里没有图片，或内容过大")
                 for info in infos:
                     yield from pages_of(info.filename, z.read(info))
+        elif lower.endswith((".doc", ".docx", ".wps")):
+            raise ImageError(f"{name} 是 Word 文件，请先另存为 PDF 再选")
         else:
             raise ImageError(f"{name} 不是支持的格式，请用 PDF、JPG、PNG 或它们的 ZIP")
     except (pdfium.PdfiumError, zipfile.BadZipFile, Image.UnidentifiedImageError, Image.DecompressionBombError, OSError) as exc:

@@ -29,11 +29,11 @@ def wait(client, eid, seconds=40):
 
 
 def perfect(body):
-    """假模型：按提示词里的评分点给满分。"""
+    """假模型：让它照抄就抄成 A，让它判就给满分。"""
     content = body["messages"][-1]["content"]
     text = next(c["text"] for c in content if c["type"] == "text")
-    points = [json.loads(line) for line in text.splitlines() if line.startswith('{"id"') and '"levels"' in line]
-    return 200, json.dumps({"points": [{"id": p["id"], "status": "ok", "text": "A", "score": p["levels"][-1], "reason": "对", "doubt": ""} for p in points]})
+    points = [json.loads(line) for line in text.splitlines() if line.startswith('{"id"')]
+    return 200, json.dumps({"points": [{"id": p["id"], "status": "ok", "text": "A", "score": p.get("levels", [None])[-1], "reason": "对", "doubt": ""} for p in points]})
 
 
 def use_fake(client, fake, readers=("A", "B"), kind="openai"):
@@ -76,7 +76,7 @@ def test_full_flow_with_model(client, scratch, fake):
     assert client.post(f"/api/exams/{eid}/runs/plan", json={"readers": ["A", "B", "C"]}).json()["calls"] == {"A": 12, "B": 12, "C": 0}
     client.post(f"/api/exams/{eid}/runs", json={"readers": ["A", "B"]})
     job = wait(client, eid)
-    assert (job["state"], job["done"], job["failed"], job["input"]) == ("done", 24, 0, 240)
+    assert (job["state"], job["done"], job["failed"], job["input"]) == ("done", 24, 0, 10 * len(fake.requests))
     first = fake.requests[0]
     assert first["headers"]["Authorization"] == "Bearer sk-secret"
     assert any(c["type"] == "image_url" for c in first["body"]["messages"][-1]["content"])
@@ -96,6 +96,35 @@ def test_full_flow_with_model(client, scratch, fake):
     assert state(client, eid)["snapshots"][0]["current"]
     decide(client, eid, paper="P001", point="9.1", score=2, revision=1)
     assert not state(client, eid)["snapshots"][0]["current"]                  # 改分后旧定稿失效
+
+
+def test_second_reading_never_sees_the_answer(client, scratch, fake):
+    """一阅看着答案判，二阅先盲抄：模型把“升高”脑补成标准答案时，两边对不上，才轮得到老师来看。"""
+    eid, asks = scratch, []
+    use_fake(client, fake)
+    q = next(q for q in state(client, eid)["rubric"]["questions"] if q["type"] == "fill")
+    key = q["points"][0]["answer"]
+
+    def model(body):
+        content = body["messages"][-1]["content"]
+        text, images = content[0]["text"], len(content) - 1
+        asks.append((text, images))
+        rows = [json.loads(x) for x in text.splitlines() if x.startswith('{"id"')]
+        if "题目" in text and not images and not rows:
+            points = json.loads(text)["空"]
+            return 200, json.dumps({"points": [{"id": p["id"], "words": ["错的", p["答案"]]} for p in points]})
+        seen = "levels" in text and images                 # 看着答案：脑补成标准答案，给满分
+        return 200, json.dumps({"points": [{"id": r["id"], "status": "ok", "text": r.get("answer", "x") if seen else "写错的词", "reason": "因为",
+                                            "score": r.get("levels", [0])[-1 if seen else 0], "doubt": ""} for r in rows]})
+    fake.default = model
+    client.post(f"/api/exams/{eid}/runs", json={"readers": ["A", "B"], "questions": [q["id"]], "papers": ["P001"]})
+    assert wait(client, eid)["failed"] == 0
+    c = state(client, eid)["cells"][f"P001/{q['points'][0]['id']}"]
+    assert (c["source"], c["score"]) == ("conflict", None)
+    assert (c["reads"]["A"]["text"], c["reads"]["B"]["text"]) == (key, "写错的词")
+    copying = next(t for t, n in asks if n and "levels" not in t)
+    assert f"错的、{key}" in copying and "criterion" not in copying          # 候选词有对有错，不说哪个是答案
+    assert any("学生作答" in t and not n for t, n in asks)                    # 判分那步只看抄下来的字
 
 
 def test_changed_rubric_invalidates_only_that_question(client, scratch, fake):
@@ -196,7 +225,8 @@ def test_exchange_round_trip(client, demo_id):
     key = f"{items[0]['paper']}/{items[0]['id']}"
     assert state(client, demo_id)["cells"][key]["source"] == "conflict"
     client.post(f"/api/exams/{demo_id}/reads?dry_run=false", json=body)
-    assert state(client, demo_id)["cells"][key]["source"] == "arbitrated"
+    c = state(client, demo_id)["cells"][key]
+    assert (c["source"], c["score"], c["suggest"]) == ("arbitrated", None, 2)     # 仲裁只是建议，仍要老师点头
     assert client.post(f"/api/exams/{demo_id}/reads", json=body | {"exam": "other"}).status_code == 400
 
 

@@ -96,7 +96,7 @@ export async function load() {
 }
 export const nameOf = paper => S.student[paper.student_id]?.name || '';
 export const qTitle = q => /^\d/.test(q.id) ? tr`第 ${q.id} 题` : q.id;
-export const pTitle = p => p.label || p.id;
+export const pTitle = p => p.label || p.id.replace(/^.+\.(\d+)$/, '($1)');   // 没写小问号的，17.2 显示成 (2)
 export const cropUrl = (pid, q, extra = '') => `/api/exams/${S.id}/papers/${pid}/crop.jpg?q=${encodeURIComponent(q)}&k=${keyOf(pid, q)}${extra}`;
 function keyOf(pid, q) { // 图片长缓存，靠指纹换地址
   const point = S.x.rubric.questions.find(x => x.id === q)?.points[0];

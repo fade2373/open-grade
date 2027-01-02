@@ -148,6 +148,6 @@ const homeActions = {
     const { id, title, subject, reads } = el.dataset, d = dialog(`<form><h2>${tr`改名`}</h2><label>${tr`名称`}<input name="title" required maxlength="80" value="${esc(title)}"></label><label>${tr`学科`}<input name="subject" maxlength="40" value="${esc(subject)}" placeholder="${tr`可不填`}"></label><footer><button type="button" data-close>${tr`取消`}</button><button class="primary">${tr`好了`}</button></footer></form>`, 'small');
     $('form', d).onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { await api('/exams/' + id, { method: 'PATCH', body: { title: e.target.elements.title.value, subject: e.target.elements.subject.value, reads: +reads } }); d.close(); home($('#view')); }); };
   },
-  async remove(el) { if (!await ask(tr`删除这场考试？`, tr`「${el.dataset.title}」会移到回收文件夹。`, tr`删除`, true)) return; await api('/exams/' + el.dataset.id, { method: 'DELETE' }); home($('#view')); },
+  async remove(el) { if (!await ask(tr`删除这场考试？`, tr`「${el.dataset.title}」会移到回收文件夹。`, tr`删除`, true)) return; await api('/exams/' + el.dataset.id, { method: 'DELETE' }); if (S.id === el.dataset.id) S.id = null; home($('#view')); },
 };
 route();

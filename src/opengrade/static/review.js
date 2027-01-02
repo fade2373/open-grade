@@ -61,6 +61,8 @@ function stage() {
   drag($('#stage'));
   ring();
   $('#film .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const rows = $('.rows'), now = $('.line.on', rows); // 小问多时，把正要定的那一行滚到眼前
+  if (now) rows.scrollTop = now.offsetTop - rows.offsetTop - (rows.clientHeight - now.offsetHeight) / 2;
   const ahead = list[at + 1]; // 预取下一份，翻页不等图
   if (ahead) new Image().src = cropUrl(ahead, q.id);
 }
@@ -76,7 +78,7 @@ function votes(c, n) {
   return who.length ? `<small>${who.length > 1 && !who.includes(READER.C) ? 'AI' : who.join(' ')}</small>` : '';
 }
 function line(pid, p, i) {
-  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: tr`先放着的`, always: tr`这题每份都要你看`, conflict: tr`两遍不一样`, doubt: tr`AI 拿不准`, missing: tr`AI 还没判`, stale: tr`标准改过，要重判` }[c.source] || '', one = question().points.length === 1;
+  const c = cell(pid, p), mine = c.source === 'teacher', tag = { held: tr`先放着的`, always: tr`这题每份都要你看`, conflict: tr`两遍不一样`, doubt: tr`AI 拿不准`, arbitrated: tr`AI 又核了一遍，你来确认`, missing: tr`AI 还没判`, stale: tr`标准改过，要重判` }[c.source] || '', one = question().points.length === 1;
   return `<div class="line ${i === row && !one ? 'on' : ''}" data-act="row" data-i="${i}">${one ? '' : `<b class="pt">${esc(pTitle(p))}</b>`}<div class="lv ${p.levels.length > 12 ? 'many' : ''}">${p.levels.map(n => `<button data-act="score" data-i="${i}" data-n="${n}" class="${mine && c.score === n ? 'me' : ''} ${!mine && c.suggest === n ? 'ai' : ''}">${fmt(n)}${mine ? '' : votes(c, n)}</button>`).join('')}</div>
     <span class="tag">${tag}</span><button class="link" data-act="${mine ? 'clear' : 'hold'}" data-i="${i}">${mine ? tr`撤回` : c.source === 'held' ? tr`取消暂留` : tr`先放着`}</button></div>`;
 }

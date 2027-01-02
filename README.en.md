@@ -41,10 +41,10 @@ On macOS you can double-click `启动.command`, on Windows `启动.bat`. With Do
 
 | | You | OpenGrade |
 |---|---|---|
-| **1 Scheme** | Click the right letters. For other questions, upload your answers and check the AI's draft | Sets the allowed scores and checks the totals |
-| **2 Sheet** | Add a blank answer sheet and drag one box per question | Cuts every paper along the same boxes |
+| **1 Scheme** | Upload your answer key (Word, PDF or photos) and check the AI's draft, or click it in yourself | Groups multiple choice into one sheet and flags marks that don't match your key |
+| **2 Sheet** | Add a blank answer sheet, click “Let AI do it”, and check nothing was missed | Measures positions from the sheet itself, then cuts every paper along the same boxes |
 | **3 Papers** | Drop in the scans and choose how to match students | Straightens tilted, scaled or upside-down pages and flags the doubtful ones |
-| **4 AI marking** | Try 5 papers, then run the rest | Two independent readings, with an optional arbiter. Picks up where it stopped |
+| **4 AI marking** | Try 5 papers, then run the rest | One reading marks against the key. The other copies the handwriting blind first, then marks. Picks up where it stopped |
 | **5 You decide** | Look only at the disagreements | Groups identical answers so you can settle them in one go |
 | **6 Results** | Finalise and export | Excel, marked papers, and slides for going over the test |
 
@@ -63,15 +63,17 @@ One set of rules, in [`merge.py`](src/opengrade/merge.py). The first match wins.
 | The teacher gave a score | The teacher's score |
 | The teacher put it on hold | Undecided |
 | A drawing, or a question set to “show me every paper” | Undecided until the teacher has looked |
-| The arbiter reached a clear view | The arbiter's suggestion |
-| Both readings agree and neither has doubts | That score |
+| The arbiter reached a clear view | Suggested mark filled in, teacher confirms |
+| Both readings agree (for multiple choice, on the same letter) and neither has doubts | That score |
 | They differ, are unsure, or could not read it | **Undecided. Never counted as zero** |
+
+The two readings work differently on purpose. A model that sees the key can read messy writing but tends to see the right answer where there isn't one. A model that copies blind isn't misled, but is harsh on untidy writing. Their mistakes point in opposite directions, so agreement means something.
 
 Multiple choice is scored by code: the model only reads the letters. If you change the mark scheme, readings for that question expire, and the scores you set stay.
 
 ## Models
 
-Any OpenAI-compatible endpoint, Anthropic, or a local model through Ollama. Two different models for the two readings catch more of each other's mistakes.
+Common models are listed for you, with a link to get a key: DeepSeek, Qwen, Doubao, GLM, Kimi, OpenAI, Gemini, Claude, OpenRouter. Any other OpenAI-compatible endpoint works too, and so do local models through Ollama. Two different models for the two readings catch more of each other's mistakes.
 
 **No API key?** Install [`skills/open-grade`](skills/open-grade/SKILL.md) into an agent that can read images, such as Claude Code or Codex, and ask it to mark the papers.
 
@@ -87,7 +89,8 @@ Student work is personal data. Please follow the rules of your school and countr
 ## Limits
 
 - AI makes mistakes, and two readings can share the same one. Try a few papers and compare them with your own marking first.
-- Not yet tested in the field: marking accuracy across real models, overprinting on real printers, the Docker image, and double-click start on Windows. Reports are very welcome.
+- Tried on one real physics test so far: 8 papers, 624 blanks, DeepSeek for both readings. About 85% passed without the teacher, and about 98% of those matched the teacher's own marks. One test is a small sample; your handwriting and subject will differ.
+- Not yet tested in the field: other models, overprinting on real printers, the Docker image, and double-click start on Windows. Reports are very welcome.
 
 ## Extend it
 

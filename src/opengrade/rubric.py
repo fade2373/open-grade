@@ -107,6 +107,48 @@ def normalize(data):
     return {"instruction": str(data.get("instruction") or "").strip(), "questions": questions}
 
 
+def stated_scores(raw, rubric):
+    """材料上写的分和评分点加起来对不上的题：{题号: 材料上的分}。AI 起草时偶尔会漏看“每空 2 分”。"""
+    out = {}
+    for said, q in zip(raw["questions"], rubric["questions"], strict=True):
+        full = said.get("full")
+        if isinstance(full, (int, float)) and full > 0 and abs(full - sum(p["max"] for p in q["points"])) > 1e-6:
+            out[q["id"]] = full
+    return out
+
+
+def group_choices(rubric, name):
+    """AI 常把选择题一题一题分开写。连着的并成一组：答题卡上它们本来就是一格一格挨着的，只用画一个框、判一次。"""
+    out, used = [], {q["id"] for q in rubric["questions"]}
+    for q in rubric["questions"]:
+        if q["type"] != "choice" or len(q["points"]) > 1:
+            out.append(q)
+            continue
+        if not (out and out[-1].get("_group")):
+            n = 1
+            while (gid := name if n == 1 else f"{name}{n}") in used:
+                n += 1
+            used.add(gid)
+            out.append({**q, "id": gid, "title": "", "stem": "", "points": [], "_group": True})
+        p = q["points"][0]
+        about = "\n".join(x for x in (q["title"] or q["stem"], p["criterion"]) if x)     # 题干和解析留着，讲评要用
+        out[-1]["points"].append({**p, "id": q["id"], "label": "", "criterion": about})
+        if q["review"] == "always":
+            out[-1]["review"] = "always"
+    for q in out:
+        if q.pop("_group", None) and len(q["points"]) == 1:   # 只有孤零零一道，不用改名
+            q["id"] = q["points"][0]["id"]
+    return normalize({**rubric, "questions": out})
+
+
+def point_name(question, point):
+    """小问怎么称呼：有小问号用小问号；没有就用“(第几空)”，不把 17.2 这种内部编号给人看。"""
+    if point["label"] or point["id"] == question["id"] or question["type"] == "choice":
+        return point["label"] or point["id"]
+    tail = point["id"].removeprefix(question["id"] + ".")
+    return f"({tail})" if tail != point["id"] and tail.isdigit() else point["id"]
+
+
 def total(rubric):
     return _num(sum(p["max"] for q in rubric["questions"] for p in q["points"]), "总分")
 

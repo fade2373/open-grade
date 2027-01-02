@@ -72,7 +72,8 @@ def test_merge_rules():
     assert cell({"A": read(2)}, mode=1)["score"] == 2
     assert cell({"A": read(2), "B": read(None, "unclear")})["source"] == "doubt"
     assert cell({"A": read(2), "B": read(2, doubt="字迹潦草")})["source"] == "doubt"  # 同分但有疑问仍要看
-    assert cell({"A": read(2), "B": read(1), "C": read(1)})["source"] == "arbitrated"
+    c = cell({"A": read(2), "B": read(1), "C": read(1)})
+    assert (c["source"], c["score"], c["suggest"]) == ("arbitrated", None, 1)
     assert cell({"A": read(2, fp="old"), "B": read(2, fp="old")})["source"] == "stale"
 
 
@@ -164,3 +165,12 @@ def test_unreachable_model_says_so_in_plain_words():
         port = k.getsockname()[1]
     with pytest.raises(providers.ProviderError, match="连不上「本机模型」"):
         providers.chat({"id": "x", "name": "本机模型", "kind": "openai", "base_url": f"http://127.0.0.1:{port}/v1", "model": "m", "api_key": ""}, "", "", [], retries=0)
+
+
+def test_choice_readings_must_match_letter_by_letter():
+    """一个认成 D、一个认成 B，都是 0 分，但至少有一个看错了，不能算一致。"""
+    q, p = {"type": "choice", "review": "auto"}, {"levels": [0, 2]}
+    def got(a, b):
+        rows = {k: {"status": "ok", "score": 0, "doubt": "", "text": t, "fingerprint": "f"} for k, t in (("A", a), ("B", b))}
+        return merge.cell(q, p, rows, None, "f", 2)["source"]
+    assert (got("D", "B"), got("D", " d")) == ("conflict", "agreed")

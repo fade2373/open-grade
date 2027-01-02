@@ -59,6 +59,7 @@ curl -s -X PUT $BASE/exams/$ID/template -H 'Content-Type: application/json' -d @
  "masks": [{"page": 0, "x": 0.07, "y": 0.10, "w": 0.6, "h": 0.04}], "total": null, "number": null}
 ```
 
+- 可以先 `POST /exams/$ID/template/draft` 拿一份建议的框（要在设置里接了 AI），看过再保存。
 - 坐标是占整页宽高的比例，0 到 1。框要包住题目和全部作答区域，宁大勿小。
 - `masks` 是姓名区，一定要画，之后发图时会涂掉。
 - `number` 是考号区，填涂写 `{"page":0,"x":…,"y":…,"w":…,"h":…,"kind":"bubble","digits":8}`。
@@ -93,7 +94,7 @@ curl -s $BASE/exams/$ID/reads -d @a/result.json                                 
 curl -s "$BASE/exams/$ID/reads?dry_run=false" -d @a/result.json                 # 写入
 ```
 
-- **逐张打开图片看**，不要凭题目猜答案，不要批量套用。
+- **逐张打开图片看**，不要凭题目猜答案，不要批量套用。先抄下学生写的字，再对标准给分；看着答案认字，会把写错的看成对的。
 - `box` 给出作答位置，批注才能圈在对的地方。
 - 二阅（`reader=B`）要用全新的会话，不能看到一阅结果。同一个会话里冒充两遍，等于没有双阅。
 

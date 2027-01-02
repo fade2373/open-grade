@@ -37,7 +37,7 @@ def _label(lang, q, p):
     if q["type"] == "choice":
         return i18n.tr(lang, "第 {0} 题", p["id"])
     head = i18n.tr(lang, "第 {0} 题", q["id"]) if q["id"][:1].isdigit() else q["id"]
-    return head if len(q["points"]) == 1 else f"{head} {p['label'] or p['id']}"
+    return head if len(q["points"]) == 1 else f"{head} {rb.point_name(q, p)}"
 
 
 def _ink(ctx, paper, cell):

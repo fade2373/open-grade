@@ -1,6 +1,6 @@
 """模型接入。两种协议覆盖绝大多数服务：OpenAI 兼容接口、Anthropic 接口。
 
-不预设模型名（更新太快），由界面向服务商拉取列表。密钥只存本机 settings.json，不回传给页面。
+常用型号写在 PRESETS，其余由界面向服务商现查。密钥只存本机 settings.json，不回传给页面。
 """
 import base64
 import ipaddress
@@ -16,20 +16,33 @@ import httpx
 from .plugins import builtin, registry
 from .store import home
 
+# 常用服务。models 是能看图的型号：第一个默认选中，说明写“省钱 / 更强 / 免费”；其他型号由界面向服务商现查。
+# 型号会过时：2027-01 对照各家官方文档核过，改这里就行，不用动别处。keys 是拿密钥的网页。
 PRESETS = [
-    {"name": "阿里云百炼（通义千问）", "kind": "openai", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
-    {"name": "火山方舟（豆包）", "kind": "openai", "base_url": "https://ark.cn-beijing.volces.com/api/v3"},
-    {"name": "智谱", "kind": "openai", "base_url": "https://open.bigmodel.cn/api/paas/v4"},
-    {"name": "月之暗面（Kimi）", "kind": "openai", "base_url": "https://api.moonshot.cn/v1"},
-    {"name": "硅基流动", "kind": "openai", "base_url": "https://api.siliconflow.cn/v1"},
-    {"name": "OpenAI", "kind": "openai", "base_url": "https://api.openai.com/v1"},
-    {"name": "Google Gemini", "kind": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai"},
-    {"name": "Anthropic（Claude）", "kind": "anthropic", "base_url": "https://api.anthropic.com"},
-    {"name": "OpenRouter", "kind": "openai", "base_url": "https://openrouter.ai/api/v1"},
+    {"name": "DeepSeek", "kind": "openai", "base_url": "https://api.deepseek.com", "keys": "https://platform.deepseek.com/api_keys",
+     "models": [["deepseek-flash", ""]], "extra": {"thinking": {"type": "disabled"}}},   # 深度思考慢十几倍，真卷子上并不更准
+    {"name": "阿里云百炼（通义千问）", "kind": "openai", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "keys": "https://bailian.console.aliyun.com/?tab=model#/api-key", "models": [["qwen3.8-flash", "省钱"], ["qwen4-max", "更强"]]},
+    {"name": "火山方舟（豆包）", "kind": "openai", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+     "keys": "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey", "models": [["doubao-seed-2-1-turbo-260628", ""]]},
+    {"name": "智谱", "kind": "openai", "base_url": "https://open.bigmodel.cn/api/paas/v4", "keys": "https://open.bigmodel.cn/usercenter/apikeys",
+     "models": [["glm-5.3-flash", "省钱"], ["glm-5.4", "更强"], ["glm-4.6v-flash", "免费"]]},
+    {"name": "月之暗面（Kimi）", "kind": "openai", "base_url": "https://api.moonshot.cn/v1", "keys": "https://platform.kimi.com/console/api-keys",
+     "models": [["kimi-k3.2-flash", "省钱"], ["kimi-k3.1-pro", "更强"]]},
+    {"name": "硅基流动", "kind": "openai", "base_url": "https://api.siliconflow.cn/v1", "keys": "https://cloud.siliconflow.cn/account/ak",
+     "models": [["deepseek-ai/DeepSeek-V4.1-Flash", ""]]},
+    {"name": "OpenAI", "kind": "openai", "base_url": "https://api.openai.com/v1", "keys": "https://platform.openai.com/api-keys",
+     "models": [["gpt-6.1-terra", "省钱"], ["gpt-6.2-sol", "更强"]]},
+    {"name": "Google Gemini", "kind": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "keys": "https://aistudio.google.com/apikey",
+     "models": [["gemini-4-hydrogen", "省钱"], ["gemini-4-neon", "更强"]]},
+    {"name": "Anthropic（Claude）", "kind": "anthropic", "base_url": "https://api.anthropic.com", "keys": "https://platform.claude.com/settings/keys",
+     "models": [["claude-sonnet-5-6", "省钱"], ["claude-opus-5-6", "更强"]]},
+    {"name": "OpenRouter", "kind": "openai", "base_url": "https://openrouter.ai/api/v1", "keys": "https://openrouter.ai/settings/keys",
+     "models": [["qwen/qwen3.8-flash", "省钱"], ["google/gemini-4-hydrogen", "更强"]]},
     {"name": "Ollama（本机，数据不出电脑）", "kind": "openai", "base_url": "http://127.0.0.1:11434/v1"},
     {"name": "其他 OpenAI 兼容服务", "kind": "openai", "base_url": ""},
 ]
-DEFAULT_SETTINGS = {"profiles": [], "readers": {"A": None, "B": None, "C": None}, "concurrency": 4, "plugins": []}
+DEFAULT_SETTINGS = {"profiles": [], "readers": {"A": None, "B": None, "C": None}, "concurrency": 8, "plugins": []}
 LOCK = threading.Lock()
 
 

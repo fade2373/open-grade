@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "open-grade"
-version = "0.1.0"
+version = "0.2.0"
 description = "OpenGrade 开源阅卷台：本地运行、接任意视觉大模型、教师终审的开源 AI 阅卷工作台"
 readme = "README.md"
 requires-python = ">=3.10"

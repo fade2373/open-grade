@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import imaging
+from . import imaging, layout
 
 RED = (216, 56, 42)
 DARK = 165
@@ -84,13 +84,33 @@ def snap(mask, spot):
     return {"page": spot["page"], "x": round(a / w, 5), "y": round(b / h, 5), "w": round((c - a) / w, 5), "h": round((d - b) / h, 5), "ink": True}
 
 
-def locate(exam, template, paper, question, spot):
-    """模型给的题图坐标 → 贴合笔迹的整页坐标。"""
+@lru_cache(maxsize=256)
+def _slots(path, zones, count):
+    return layout.slots(imaging.page_image(path), [dict(z) for z in zones], count)
+
+
+def slot(exam, template, question, pid):
+    """第几个空就是空白卡上第几条横线（第几个答案格）。数目对不上、作图题、跨页的题返回 None。"""
     boxes = template["regions"].get(question["id"])
-    if not spot or not boxes:
+    if question["type"] == "drawing" or not boxes or len({b["page"] for b in boxes}) > 1:
+        return None
+    page, ids = boxes[0]["page"], [p["id"] for p in question["points"]]
+    found = _slots(str(exam.dir / "template" / template["pages"][page]["file"]), tuple(tuple(b.items()) for b in boxes), len(ids))
+    if not found:
+        return None
+    x0, y0, x1, y1 = found[ids.index(pid)]
+    return {"page": page, "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+
+
+def locate(exam, template, paper, question, spot, pid=None):
+    """一处作答在整页上的位置，贴合笔迹。能从空白卡上数出来就用数的，数不出来才用模型估的坐标。"""
+    boxes = template["regions"].get(question["id"])
+    if not boxes:
         return None
     files = [exam.dir / "pages" / g["file"] for g in paper["pages"]]
-    found = to_page(boxes, [imaging.page_image(f).size for f in files], spot)
+    found = slot(exam, template, question, pid) if pid else None
+    if not found and spot:
+        found = to_page(boxes, [imaging.page_image(f).size for f in files], spot)
     if not found:
         return None
     page = found["page"]

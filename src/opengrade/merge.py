@@ -1,6 +1,7 @@
 """把两阅、仲裁、教师决定合成每个评分点的当前状态。这里是全系统唯一的合分规则。
 
-优先级：教师给分 > 仲裁建议 > 两阅一致建议。其余一律待核，绝不把缺分当零分。
+优先级：教师给分 > 两阅一致建议。其余一律待核，绝不把缺分当零分。
+仲裁只给建议分，仍由老师确认：剩下的都是最难认的字，真卷子上 AI 仲裁三处里会错一处，不能让它说了算。
 """
 import hashlib
 import json
@@ -11,7 +12,7 @@ GRADED = ("ok", "blank")
 STATUS = {"ok": "可判分", "blank": "确实空白", "unclear": "识别不清", "image": "图像或切题有问题", "dispute": "评分标准有争议"}
 SOURCES = {"teacher": "教师已定", "held": "暂留", "agreed": "两阅一致", "single": "单阅建议", "arbitrated": "仲裁建议",
            "conflict": "两阅分歧", "doubt": "AI 拿不准", "always": "须教师过目", "missing": "还没判", "stale": "标准或图像已变"}
-PENDING = ("held", "conflict", "doubt", "always", "missing", "stale")
+PENDING = ("held", "conflict", "doubt", "arbitrated", "always", "missing", "stale")
 
 
 def fingerprint(rubric, question, point, template, paper):
@@ -32,7 +33,7 @@ def _usable(read):
     return read["status"] in GRADED and read["score"] is not None and not read["doubt"]
 
 
-def _from_reads(reads, fp, mode):
+def _from_reads(reads, fp, mode, choice=False):
     """返回 (来源, 建议分)。"""
     fresh = {k: r for k, r in reads.items() if r["fingerprint"] == fp}
     a, b, c = (fresh.get(k) for k in "ABC")
@@ -46,11 +47,13 @@ def _from_reads(reads, fp, mode):
         return "doubt", None
     if mode == 1:
         return "single", a["score"]
-    return ("agreed", a["score"]) if a["score"] == b["score"] else ("conflict", None)
+    # 选择题还要认成同一个字母：一个看成 D、一个看成 B，虽然都是 0 分，说明至少有一个认错了
+    same = a["score"] == b["score"] and not (choice and rb.choice_letters(a["text"]) != rb.choice_letters(b["text"]))
+    return ("agreed", a["score"]) if same else ("conflict", None)
 
 
 def cell(question, point, reads, decision, fp, mode):
-    source, suggest = _from_reads(reads, fp, mode)
+    source, suggest = _from_reads(reads, fp, mode, question["type"] == "choice")
     out = {"source": source, "score": suggest, "suggest": suggest, "revision": decision["revision"] if decision else 0}
     if decision and decision["action"] == "score":
         if decision["score"] in point["levels"]:
@@ -60,6 +63,8 @@ def cell(question, point, reads, decision, fp, mode):
         return out | {"source": "held", "score": None}
     if question["review"] == "always" and suggest is not None:
         return out | {"source": "always", "score": None}
+    if source == "arbitrated":
+        return out | {"score": None}
     return out
 
 

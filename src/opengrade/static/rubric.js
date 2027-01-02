@@ -44,8 +44,9 @@ function choice(q, i) {
 /* ---------- 其他题 ---------- */
 const typeIcon = { fill: 'fill', open: 'lines', drawing: 'draw' };
 const qmax = q => fmt(q.points.reduce((a, p) => a + (+p.max || 0), 0));
+const off = q => q._full && +qmax(q) !== +q._full;   // AI 起草时，分数和答案上写的对不上
 function closed(q, i) {
-  return `<section class="card qcard"><button class="fold" data-act="open" data-i="${i}"><span class="badge">${icon(typeIcon[q.type])}</span><h3>${esc(q.id)}${/^\d/.test(q.id) ? '.' : ''} ${esc(q.title || TYPES[q.type])}</h3><span class="peek">${q.points.map(p => `<i>${esc(p.answer || p.criterion || tr`未填`)}<b>${fmt(p.max)}</b></i>`).join('')}</span><strong>${tr`${qmax(q)} 分`}</strong></button></section>`;
+  return `<section class="card qcard"><button class="fold" data-act="open" data-i="${i}"><span class="badge">${icon(typeIcon[q.type])}</span><h3>${esc(q.id)}${/^\d/.test(q.id) ? '.' : ''} ${esc(q.title || TYPES[q.type])}</h3><span class="peek">${q.points.map(p => `<i>${esc(p.answer || p.criterion || tr`未填`)}<b>${fmt(p.max)}</b></i>`).join('')}</span>${off(q) ? `<em class="warn">${tr`答案上写 ${fmt(q._full)} 分`}</em>` : ''}<strong>${tr`${qmax(q)} 分`}</strong></button></section>`;
 }
 function modeOf(q) {
   if (q._mode === 'custom') return 'custom';
@@ -91,7 +92,15 @@ async function save() {
   const stale = Object.values(S.x.cells).filter(c => c.source === 'stale').length;
   toast(stale > before ? tr`已保存，${stale} 处需要 AI 补判` : tr`已保存`, 'good');
 }
-function adopt(r) { R = r; open = -1; mark(); draw(); toast(tr`请过一遍再继续`, 'good'); }
+function adopt(r, stated = {}) {
+  R = r; open = -1;
+  R.questions.forEach(q => { if (stated[q.id]) q._full = stated[q.id]; });
+  mark(); draw();
+  const bad = R.questions.filter(off);
+  if (!bad.length) return toast(tr`请过一遍再继续`, 'good');
+  toast(tr`第 ${bad.map(q => q.id).join('、')} 题的分数要核一下`, 'bad');
+  $('.fold .warn')?.closest('.qcard').scrollIntoView({ block: 'center' });
+}
 const redraw = () => { mark(); draw(); };
 export const actions = {
   open(b) { open = +b.dataset.i; draw(); if (open >= 0) $('.qcard.open')?.scrollIntoView({ block: 'nearest' }); },
@@ -139,14 +148,14 @@ export const actions = {
     const s = await api('/settings'), list = s.profiles.filter(p => p.model);
     if (!list.length) { const go = await ask(tr`要先接一个 AI`, tr`接好以后回到这里，就能上传答案了。`, tr`去接 AI`); if (go) location.hash = '#/settings/models'; return; }
     let files = [];
-    const d = dialog(`<form><h2>${tr`把答案给 AI`}</h2><button type="button" class="dropzone small" id="dPick">${icon('page')}<b>${tr`选文件`}</b><span>${tr`PDF 或照片`}</span></button><textarea name="text" rows="3" placeholder="${tr`也可以把答案文字粘贴在这里`}"></textarea>
+    const d = dialog(`<form><h2>${tr`把答案给 AI`}</h2><button type="button" class="dropzone small" id="dPick">${icon('page')}<b>${tr`选文件`}</b><span>${tr`Word、PDF 或照片`}</span></button><textarea name="text" rows="3" placeholder="${tr`也可以把答案文字粘贴在这里`}"></textarea>
       <label>${tr`发给`}<select name="p">${list.map(p => `<option value="${p.id}" ${p.id === s.readers.A ? 'selected' : ''}>${esc(p.name)} · ${esc(p.base_url.split('/')[2])}</option>`).join('')}</select></label><footer><button type="button" data-close>${tr`取消`}</button><button class="primary huge">${tr`整理`}</button></footer></form>`, 'small');
-    $('#dPick').onclick = async () => { const got = await pick('.pdf,image/*', true); if (got.length) { files = got; $('#dPick b').textContent = got.length > 1 ? tr`${got.length} 个文件` : got[0].name; } };
+    $('#dPick').onclick = async () => { const got = await pick('.docx,.pdf,image/*', true); if (got.length) { files = got; $('#dPick b').textContent = got.length > 1 ? tr`${got.length} 个文件` : got[0].name; } };
     $('form', d).onsubmit = async e => {
       e.preventDefault(); const f = e.target.elements, text = f.text.value, profile_id = f.p.value;
       if (!files.length && !text.trim()) return toast(tr`先选文件，或粘贴文字`, 'bad');
       const w = dialog(`<div class="waiting"><span class="spin"></span><h2>${tr`正在看答案…`}</h2><p>${tr`一般要一两分钟`}</p></div>`, 'small');
-      try { const r = await api('/rubric/draft', { form: formOf(files, { profile_id, text, lang }) }); w.close(); adopt(r.rubric); } catch (x) { w.close(); fail(x); }
+      try { const r = await api('/rubric/draft', { form: formOf(files, { profile_id, text, lang }) }); w.close(); adopt(r.rubric, r.stated); } catch (x) { w.close(); fail(x); }
     };
   },
 };

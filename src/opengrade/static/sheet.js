@@ -1,5 +1,5 @@
 // 答题卡模板：上传空白卡，用鼠标给每道题画框
-import { $, esc, api, toast, fail, ask, pick, formOf, busy, S, load, url, qTitle, icon, menu, segmented, stepper, redock, tr } from './core.js';
+import { $, esc, api, toast, fail, ask, dialog, pick, formOf, busy, S, load, url, qTitle, icon, menu, segmented, stepper, redock, tr } from './core.js';
 let T, rev, target, sel, page = 0, saving = Promise.resolve();
 const clone = () => { T = structuredClone(S.x.template); rev = S.x.template_rev; };
 const targets = () => [{ id: '@mask', name: tr`姓名区`, tip: tr`会遮住，不给 AI 看` }, { id: '@number', name: tr`考号区`, tip: tr`用来认人`, opt: true }, ...S.x.rubric.questions.map(q => ({ id: q.id, name: qTitle(q), tip: q.title })), { id: '@total', name: tr`总分位置`, tip: tr`总分写在这`, opt: true }];
@@ -26,7 +26,7 @@ function list() {
   $('#targets').innerHTML = must.map(row).join('') + `<span class="sep">${tr`可以不圈`}</span>` + opt.map(row).join('');
   const done = boxesOf(target).length, kind = target === '@number' && T.number;
   $('#prompt').innerHTML = `<div class="say">${done ? `<b>${esc(now.name)}</b>${kind ? '' : tr`圈好了`}` : `${tr`拖一个框，圈住`} <b>${esc(now.name)}</b>`}${done || !now.id.startsWith('@') ? '' : `<small>${esc(now.tip)}</small>`}${kind ? `${segmented('kind', { bubble: tr`填涂`, write: tr`手写` }, T.number.kind)}${stepper('digits', T.number.digits, '', tr`位`)}` : ''}</div>
-    ${T.pages.length > 1 ? `<span class="seg">${T.pages.map((_, i) => `<button data-act="page" data-i="${i}" class="${i === page ? 'on' : ''}">${T.pages.length === 2 ? [tr`正面`, tr`反面`][i] : i + 1}</button>`).join('')}</span>` : ''}${menu([['upload', tr`换一张答题卡`]])}`;
+    ${must.filter(t => !boxesOf(t.id).length).length > 2 ? `<button class="autobox" data-act="auto">${icon('spark')}${tr`让 AI 圈`}</button>` : ''}${T.pages.length > 1 ? `<span class="seg">${T.pages.map((_, i) => `<button data-act="page" data-i="${i}" class="${i === page ? 'on' : ''}">${T.pages.length === 2 ? [tr`正面`, tr`反面`][i] : i + 1}</button>`).join('')}</span>` : ''}${menu([['upload', tr`换一张答题卡`]])}`;
   redock();
 }
 function layer() {
@@ -95,6 +95,17 @@ export const actions = {
     if (T.pages.length && !await ask(tr`换一份答题卡？`, tr`圈好的框会清空。`, tr`更换`, true)) return;
     const files = await pick('.pdf,image/*,.zip', true);
     if (files.length) await busy(el, async () => { await api(url('/template/pages'), { form: formOf(files) }); page = 0; target = null; await load(); render($('#view')); });
+  },
+  async auto() {
+    if (!(await api('/settings')).readers.A) { if (await ask(tr`要先接一个 AI`, tr`接好以后回到这里，就能让 AI 圈了。`, tr`去接 AI`)) location.hash = '#/settings/models'; return; }
+    const w = dialog(`<div class="waiting"><span class="spin"></span><h2>${tr`正在找每道题的位置…`}</h2><p>${tr`一般不到一分钟`}</p></div>`, 'small');
+    try {
+      const d = await api(url('/template/draft'), { method: 'POST' });
+      for (const [id, list] of Object.entries(d.regions)) if (!boxesOf(id).length) setBoxes(id, list);   // 已经圈好的不动
+      if (!T.masks.length) T.masks = d.masks;
+      sel = null; target = nextEmpty() || targets()[0].id; page = 0; save(); await saving; w.close(); render($('#view'));
+      toast(tr`圈好了，看看每道题都包住了没有`, 'good');
+    } catch (e) { w.close(); fail(e); }
   },
   page(el) { page = +el.dataset.i; sel = null; render($('#view')); },
   target(el) { target = el.dataset.id; const b = boxesOf(target)[0]; sel = null; if (b && b.page !== page) { page = b.page; render($('#view')); } else { list(); layer(); } },

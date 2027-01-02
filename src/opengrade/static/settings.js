@@ -1,5 +1,5 @@
 // 设置：判读分工 / 模型服务 / 插件。改动立即保存，没有总的保存按钮。
-import { $, $$, esc, api, ask, toast, busy, dialog, READER, icon, stepper, tr } from './core.js';
+import { $, $$, esc, api, ask, toast, busy, dialog, S, READER, icon, stepper, redock, tr } from './core.js';
 let D, P, tab = 'models', el;
 const TABS = { models: tr`接 AI`, flow: tr`谁来判`, plugins: tr`插件` };
 const isLocal = url => /\/\/(127\.|localhost|\[::1\]|192\.168\.|10\.)/.test(url);
@@ -15,10 +15,13 @@ function draw() {
   el.innerHTML = `<div class="settings"><nav class="setnav" aria-label="${tr`设置`}">${Object.entries(TABS).map(([k, n]) => `<a href="#/settings/${k}" class="${k === tab ? 'on' : ''}" ${k === tab ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><section>${{ flow, models, plugins }[tab]()}</section></div>`;
   $$('[data-reader]', el).forEach(s => s.onchange = () => { D.readers[s.dataset.reader] = s.value || null; save(tr`已保存`); });
 }
+// 从考试里过来接 AI 的，接好能一步回去
+export const next = () => S.id && S.x && D.profiles.some(p => p.model) ? { label: tr`回去阅卷`, note: esc(S.x.info.title), href: `#/e/${S.id}` } : null;
 const clean = p => { const { has_key, ...rest } = p; return rest; };
 async function save(text) {
   D = await api('/settings', { method: 'PUT', body: { profiles: D.profiles.map(clean), readers: D.readers, concurrency: D.concurrency } });
   draw();
+  redock();
   if (text) toast(text, 'good');
 }
 /* ---------- 判读分工 ---------- */
@@ -37,10 +40,14 @@ function models() {
     <div class="brands">${D.presets.map((p, i) => { const [, name, note] = p.name.match(/^(.*?)(?:（(.*)）)?$/); return `<button data-act="add" data-i="${i}"><b>${esc(p.base_url ? tr(name) : tr`其他`)}</b><small>${esc(isLocal(p.base_url) ? tr`在本机，不联网` : tr(note) || (p.base_url ? '' : tr`兼容 OpenAI`))}</small></button>`; }).join('')}</div>`;
 }
 function editor(p, isNew) {
-  const hint = tr`会并入请求，例如 {"temperature": 0}`, d = dialog(`<form class="svcform"><h2>${esc(p.name)}</h2>
-    ${p.base_url && isNew ? '' : `<label>${tr`接口地址`}<input name="base_url" value="${esc(p.base_url)}" placeholder="https://…/v1" spellcheck="false" required></label>`}
-    <label>${tr`密钥`}<input name="api_key" type="password" autocomplete="off" placeholder="${p.has_key ? tr`已保存，不改就留空` : isLocal(p.base_url) ? tr`本机模型可以不填` : tr`从服务商后台复制`}"></label>
-    <label>${tr`模型名`}<div class="keyrow"><input name="model" list="modelList" value="${esc(p.model)}" placeholder="${tr`要选能看图的模型`}" spellcheck="false"><button type="button" id="mGet">${tr`获取列表`}</button></div><datalist id="modelList"></datalist></label>
+  const hint = tr`会并入请求，例如 {"temperature": 0}`, known = D.presets.find(x => x.base_url && x.base_url === p.base_url) || {}, local = isLocal(p.base_url), ollama = local && known.base_url;
+  let list = known.models || [], other = !list.length || (p.model && !list.some(m => m[0] === p.model));
+  if (!p.model && !other) p.model = list[0][0];
+  const d = dialog(`<form class="svcform"><h2>${esc(p.name)}</h2>
+    ${p.base_url && (isNew || known.base_url) ? '' : `<label>${tr`接口地址`}<input name="base_url" value="${esc(p.base_url)}" placeholder="https://…/v1" spellcheck="false" required></label>`}
+    ${ollama ? '<input name="api_key" type="hidden">' : `<div class="keyof"><label>${tr`密钥`}<input name="api_key" type="password" autocomplete="off" ${isNew && p.base_url ? 'autofocus' : ''} placeholder="${p.has_key ? tr`已保存，不改就留空` : local ? tr`本机模型可以不填` : tr`粘贴到这里`}"></label>${known.keys ? `<a href="${esc(known.keys)}" target="_blank" rel="noreferrer">${tr`去拿密钥`}</a>` : ''}</div>`}
+    <div class="models" role="radiogroup" aria-label="${tr`用哪个型号`}"></div>
+    <label class="othermodel">${tr`型号名`}<div class="keyrow"><input name="model" list="modelList" value="${esc(p.model)}" placeholder="${tr`要选能看图的模型`}" spellcheck="false"><button type="button" id="mGet">${tr`获取列表`}</button></div><datalist id="modelList"></datalist></label>
     <p class="result" role="status"></p>
     <details><summary>${tr`更多选项`}</summary><label>${tr`显示名称`}<input name="name" value="${esc(p.name)}"></label><label>${tr`接口类型`}<select name="kind">${D.kinds.map(k => `<option value="${esc(k.id)}" ${p.kind === k.id ? 'selected' : ''}>${esc(tr(k.name))}</option>`).join('')}</select></label>
       <label>${tr`附加参数（JSON）`}<textarea name="extra" rows="2" spellcheck="false" placeholder="${esc(hint)}">${esc(Object.keys(p.extra || {}).length ? JSON.stringify(p.extra) : '')}</textarea></label></details>
@@ -51,10 +58,23 @@ function editor(p, isNew) {
     try { if (f.extra.value.trim()) extra = JSON.parse(f.extra.value); } catch { throw Error(tr`附加参数不是有效的 JSON`); }
     return { id: p.id, name: f.name.value.trim() || p.name, kind: f.kind.value, base_url: f.base_url?.value.trim() || p.base_url, model: f.model.value.trim(), api_key: f.api_key.value.trim(), extra };
   };
-  $('#mGet').onclick = e => busy(e.target, async () => {
+  // 常用型号点一下就行，冷门的才需要手填
+  const chips = () => {
+    $('.models', f).innerHTML = list.length ? list.map(([id, note]) => `<button type="button" role="radio" data-m="${esc(id)}" aria-checked="${!other && f.model.value === id}"><b>${esc(id.split('/').at(-1))}</b>${note ? `<small>${tr(note)}</small>` : ''}</button>`).join('') + (ollama ? '' : `<button type="button" role="radio" data-m="" aria-checked="${!!other}"><b>${tr`其他型号`}</b></button>`) : '';
+    $('.othermodel', f).hidden = !other;
+  };
+  $('.models', f).onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; other = !b.dataset.m; f.model.value = b.dataset.m; chips(); if (other) f.model.focus(); };
+  const fetchList = async () => {
     say(tr`正在获取…`);
-    try { const { models: m } = await api('/settings/models', { body: { profile: read() } }); $('#modelList').innerHTML = m.map(x => `<option value="${esc(x)}">`).join(''); say(tr`共 ${m.length} 个，点输入框挑选，或输入几个字筛选`, 'good'); f.model.focus(); } catch (x) { say(x.message, 'bad'); }
-  });
+    try {
+      const { models: m } = await api('/settings/models', { body: { profile: read() } });
+      if (ollama) { list = m.map(x => [x, '']); other = !m.length; f.model.value ||= m[0] || ''; chips(); return say(m.length ? '' : tr`Ollama 里还没有模型，先下载一个能看图的`, 'bad'); }
+      $('#modelList').innerHTML = m.map(x => `<option value="${esc(x)}">`).join(''); say(tr`共 ${m.length} 个，点输入框挑选，或输入几个字筛选`, 'good'); f.model.focus();
+    } catch (x) { say(ollama ? tr`没找到 Ollama，先装好并打开它` : x.message, 'bad'); }
+  };
+  chips();
+  $('#mGet').onclick = e => busy(e.target, fetchList);
+  if (ollama) fetchList();
   if (!isNew) $('#mDrop').onclick = async () => { if (!await ask(tr`移除这个服务？`, tr`「${p.name}」的密钥会一起删掉。`, tr`移除`, true)) return; D.profiles = D.profiles.filter(x => x.id !== p.id); for (const r in D.readers) if (D.readers[r] === p.id) D.readers[r] = null; await save(tr`已移除`); };
   f.onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => {
     try {
@@ -62,6 +82,7 @@ function editor(p, isNew) {
       if (!q.model) return say(tr`请填模型名，或点“获取列表”挑一个`, 'bad');
       at < 0 ? D.profiles.push(q) : D.profiles[at] = q;
       for (const r of ['A', 'B']) D.readers[r] ||= p.id;
+      if (at < 0 && D.readers.B === D.readers.A) D.readers.B = p.id;   // 两遍用两家，才不会一起看错
       try { await save(); } catch (x) { D = before; throw x; }
       say(tr`已保存，正在让它认一张图…`);
       const r = await test(q.id);
@@ -84,7 +105,7 @@ function plugins() {
 }
 export const actions = {
   step(b) { D.concurrency = Math.min(32, Math.max(1, D.concurrency + +b.dataset.d)); return save(); },
-  add(b) { const p = D.presets[b.dataset.i]; editor({ id: Math.random().toString(16).slice(2, 10), name: p.base_url ? tr(p.name.replace(/（.*/, '')) : tr`自定义服务`, kind: p.kind, base_url: p.base_url, model: '', extra: {} }, true); },
+  add(b) { const p = D.presets[b.dataset.i]; editor({ id: Math.random().toString(16).slice(2, 10), name: p.base_url ? tr(p.name.replace(/（.*/, '')) : tr`自定义服务`, kind: p.kind, base_url: p.base_url, model: '', extra: p.extra || {} }, true); },
   edit: b => editor(D.profiles[b.dataset.i], false),
   copy: async b => { await navigator.clipboard.writeText(b.dataset.text); toast(tr`已复制`, 'good'); },
   rescan: b => busy(b, async () => { P = await api('/plugins'); draw(); toast(tr`找到 ${P.plugins.length} 个插件`); }),
